@@ -2546,7 +2546,13 @@
       "couldNotSave": "無法儲存主機資料。",
       "save": "儲存",
       "removeComputer": "移除主機",
-      "updateStepsDesktop": "請在電腦上開啟 Orca 並檢查更新。"
+      "updateStepsDesktop": "請在電腦上開啟 Orca 並檢查更新。",
+      "connectionMode": "連線方式",
+      "connectionModeAuto": "自動",
+      "connectionModeDirect": "僅位址直連",
+      "connectionModeRelay": "僅 Relay",
+      "connectionModeNote": "自動模式會先嘗試位址直連，失敗時改用 Relay。固定一種方式可避免在兩者間來回切換。",
+      "connectionModeNoRelay": "這台電腦在開啟 Relay 的情況下連線過一次後，才能選擇 Relay。"
     },
     "updates": {
       "cliFailedTitle": "{{product}} 更新失敗",

@@ -2551,7 +2551,13 @@
       "computerRemoved": "此主机已从这部手机上移除",
       "couldNotLoad": "加载主机失败",
       "couldNotSave": "保存主机失败",
-      "save": "保存"
+      "save": "保存",
+      "connectionMode": "连接方式",
+      "connectionModeAuto": "自动",
+      "connectionModeDirect": "仅地址直连",
+      "connectionModeRelay": "仅 Relay",
+      "connectionModeNote": "自动模式会先尝试地址直连，失败时改用 Relay。固定一种方式可避免在两者间来回切换。",
+      "connectionModeNoRelay": "这台电脑在开启 Relay 的情况下连接过一次后，才能选择 Relay。"
     },
     "updates": {
       "cliFailedTitle": "{{product}} 更新失败",

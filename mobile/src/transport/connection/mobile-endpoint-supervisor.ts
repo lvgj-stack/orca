@@ -221,7 +221,7 @@ export class MobileEndpointSupervisor {
   // forceReplacement bypasses live-direct guards; ownsRecovery books cooldown and retires stale sessions on failure.
   // Lease rotation leaves retry ownership to its timer.
   private async recoverRelay(forceReplacement = false, ownsRecovery = false): Promise<void> {
-    if (!this.isActive()) {
+    if (!this.isActive() || this.dependencies.relayUnavailable) {
       return
     }
     if (this.operationInFlight) {

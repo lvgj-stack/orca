@@ -33,6 +33,7 @@ import { ListRow } from '../../../src/components/list/ListGroup'
 import { TextField } from '../../../src/components/composer-input/TextField'
 import { groupFieldStylesSheet } from '../../../src/components/composer-input/composer-input-styles'
 import type { HostProfile } from '../../../src/host-catalog/host-profile'
+import { HostConnectionModeSection } from '../../../src/components/host-connection/HostConnectionModeSection'
 import { hostOs } from '../../../src/platform/host-os'
 import { translate } from '../../../src/i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../src/i18n/use-mobile-translation'
@@ -312,6 +313,20 @@ export default function EditHostScreen() {
                 style={groupFieldStyles.line}
               />
             </SettingsSection>
+
+            <HostConnectionModeSection
+              host={host}
+              disabled={saving}
+              onSaved={(connectionMode) => {
+                setHost((current) => (current ? { ...current, connectionMode } : current))
+                void loadHosts()
+                  .then(primeHosts)
+                  .catch(() => undefined)
+                // The live client chose its path from the old profile; rebuild it on the pinned one.
+                refreshHostClient(host.id)
+              }}
+              onError={setSaveError}
+            />
 
             <HostUpdatesSection
               hostId={host.id}
