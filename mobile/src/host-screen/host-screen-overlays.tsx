@@ -12,6 +12,7 @@ import { hostNewWorktreeSessionRoute } from '../host-new-worktree-session-route'
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
 import { WorkspaceOptionsSheet } from './workspace-options/workspace-options-sheet'
 import { HostNewBotSheet } from './host-new-bot-sheet'
+import { HostAddProjectSheet } from './host-add-project-sheet'
 import { WorkspaceDetailsSheet } from './workspace-actions/workspace-details-sheet'
 import { WorkspaceRenameSheet } from './workspace-actions/workspace-rename-sheet'
 import { WorkspaceStatusSheet } from './workspace-actions/workspace-status-sheet'
@@ -99,6 +100,7 @@ export function HostScreenOverlays({ controller }: { controller: HostScreenContr
     <>
       <WorkspaceOptionsSheet controller={controller} />
       <HostNewBotSheet controller={controller} />
+      <HostAddProjectSheet controller={controller} />
       {handToBot.newBotSheet}
 
       {/* iOS cannot present over a closing sibling Modal; delete's confirm, trust prompt and failure share one. */}

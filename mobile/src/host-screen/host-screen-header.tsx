@@ -3,6 +3,7 @@ import { Pressable, Text, type HostInstance } from 'react-native'
 import {
   CalendarClock,
   ChevronLeft,
+  FolderPlus,
   Link,
   List,
   MoreHorizontal,
@@ -34,6 +35,7 @@ import type { HostScreenController } from './use-host-screen-controller'
 import { HostSharedLinksSheet } from './host-shared-links-sheet'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../src/shared/execution-host/execution-host'
 import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../src/shared/mcp-servers/mcp-servers'
+import { MOBILE_PROJECT_ADMISSION_RUNTIME_CAPABILITY } from '../../../src/shared/remote-runtime/protocol/mobile-runtime-capabilities'
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
 
 function isErrorVerdict(v: ConnectionVerdict): boolean {
@@ -136,10 +138,12 @@ export function HostScreenHeader({
     connState,
     embedded,
     floatingWorkspaceEnabled,
+    hostCapabilities,
     hostId,
     hostDisplay,
     onHideSidebar,
-    router
+    router,
+    state
   } = controller
   const moreRef = useRef<HostInstance>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -154,7 +158,21 @@ export function HostScreenHeader({
   const mcpServers = useRouteCapability(MCP_SERVERS_RUNTIME_CAPABILITY)
   const hostPath = `/h/${encodeURIComponent(hostId)}`
 
+  // Hidden on a computer too old to take a project from the phone, rather than shown greyed.
+  const admitsProjects = hostCapabilities.includes(MOBILE_PROJECT_ADMISSION_RUNTIME_CAPABILITY)
   const navigationGroup: ActionSheetAction[] = [
+    ...(admitsProjects
+      ? [
+          {
+            id: 'add-project',
+            label: t('projectAdmission.addProject', 'Add project'),
+            icon: FolderPlus,
+            disabled: disconnected,
+            closeBeforePress: true,
+            onPress: () => state.setShowAddProject(true)
+          }
+        ]
+      : []),
     {
       id: 'tasks',
       label: t('hostScreen.hostScreenHeader.tasks', 'Tasks'),
