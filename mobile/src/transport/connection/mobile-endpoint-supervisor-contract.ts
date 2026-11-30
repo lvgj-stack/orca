@@ -15,6 +15,8 @@ export type MobileEndpointSupervisorDependencies = {
   directProbeTimeoutMs: number
   /** The stored direct endpoint can never answer (link-local), so never probe a return to it. */
   directUnavailable?: boolean
+  /** The user pinned direct, so never dial Relay; credential rotation over direct still runs. */
+  relayUnavailable?: boolean
   openRelay: (
     relay: MobileRelayEndpoint,
     credential: { token: string; version: number },

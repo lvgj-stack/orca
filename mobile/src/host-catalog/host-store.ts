@@ -38,6 +38,7 @@ import {
   hostListMutationsSettled,
   mutateStoredHosts
 } from './host-list-mutation-queue'
+import { withKeptConnectionMode } from './host-connection-mode-store'
 
 async function commitDeviceToken(hostId: string, token: string): Promise<void> {
   markHostCredentialWrite(hostId)
@@ -188,7 +189,9 @@ export async function savePairedHost(host: HostProfile): Promise<void> {
         next = hosts
           .filter(({ id }) => !duplicateHostIds.has(id))
           .map((candidate) =>
-            candidate.id === stored.id ? mergeHostNameIdentity(stored, candidate) : candidate
+            candidate.id === stored.id
+              ? withKeptConnectionMode(mergeHostNameIdentity(stored, candidate), candidate)
+              : candidate
           )
       } else {
         next = [...hosts.filter(({ id }) => !duplicateHostIds.has(id)), stored]

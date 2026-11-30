@@ -30,9 +30,14 @@ export type HostProfile = {
   lastConnected: number
   /** Relay routing, joined from the overlay; only `setRelayRouting` and pairing write it. */
   relay?: MobileRelayEndpoint
+  /** The user's pinned path; absent means auto (direct first, Relay fallback). */
+  connectionMode?: HostConnectionMode
 }
 
 export type HostDirectEndpointOrigin = 'host' | 'manual'
+
+export const HOST_CONNECTION_MODES = ['auto', 'direct', 'relay'] as const
+export type HostConnectionMode = (typeof HOST_CONNECTION_MODES)[number]
 
 export type HostCredentialStatus = 'ready' | 'temporarily-unavailable' | 'missing'
 
@@ -56,6 +61,10 @@ const directEndpointOriginField = salvagedOptional(
   'directEndpointOrigin',
   z.enum(['host', 'manual'])
 ).optional()
+const connectionModeField = salvagedOptional(
+  'connectionMode',
+  z.enum(HOST_CONNECTION_MODES)
+).optional()
 
 export const HostProfileSchema = z.object({
   id: z.string().min(1),
@@ -66,7 +75,8 @@ export const HostProfileSchema = z.object({
   deviceToken: z.string().min(1),
   publicKeyB64: z.string().min(1),
   lastConnected: z.number().finite(),
-  relay: MobileRelayEndpointSchema.optional()
+  relay: MobileRelayEndpointSchema.optional(),
+  connectionMode: connectionModeField
 })
 
 // Never persist deviceToken in AsyncStorage; join it from Keychain when loading the host.
@@ -77,7 +87,8 @@ export const StoredHostProfileSchema = z.object({
   endpoint: z.string().min(1),
   directEndpointOrigin: directEndpointOriginField,
   publicKeyB64: z.string().min(1),
-  lastConnected: z.number().finite()
+  lastConnected: z.number().finite(),
+  connectionMode: connectionModeField
 })
 
 export type StoredHostProfile = z.infer<typeof StoredHostProfileSchema>

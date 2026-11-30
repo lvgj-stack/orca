@@ -280,7 +280,13 @@
       "editComputer": "Edit computer",
       "save": "Save",
       "removeComputer": "Remove computer",
-      "updateStepsDesktop": "On the computer, open Orca and check for updates."
+      "updateStepsDesktop": "On the computer, open Orca and check for updates.",
+      "connectionMode": "Connection",
+      "connectionModeAuto": "Auto",
+      "connectionModeDirect": "Address only",
+      "connectionModeRelay": "Relay only",
+      "connectionModeNote": "Auto tries the address first and falls back to Relay. Pin one to stop switching between them.",
+      "connectionModeNoRelay": "Relay becomes available after this computer connects once with Relay turned on."
     },
     "updates": {
       "cliFailedTitle": "{{product}} update failed",

@@ -57,8 +57,10 @@ export function startMobileEndpointLifecycle(
     isForeground: () => foreground,
     now: Date.now
   })
+  // Pinned to Relay: a moved desktop address would never be dialed, so don't verify one.
+  const followsDirectEndpoint = !(initialHost.connectionMode === 'relay' && initialHost.relay)
   const unsubscribeDirectEndpoints = logical.onStateChange((state) => {
-    if (state === 'connected') {
+    if (state === 'connected' && followsDirectEndpoint) {
       directEndpoints.onConnected()
     }
   })
@@ -105,7 +107,9 @@ export function startMobileEndpointLifecycle(
       // sync or a later supervisor swap would start with a stale background flag.
       if (reason !== 'network-change') {
         foreground = true
-        directEndpoints.refresh()
+        if (followsDirectEndpoint) {
+          directEndpoints.refresh()
+        }
       }
       owner.nudge(reason)
     },
@@ -141,6 +145,7 @@ function createSupervisor(
     get directUnavailable() {
       return skipsDirectEndpoint({ ...host, endpoint: directEndpoints.directEndpoint() })
     },
+    relayUnavailable: host.connectionMode === 'direct',
     openRelay: (relay, credential, confirmReqId, onHostCloseReason) =>
       connectMobileRelayRpcSession({
         relay,
