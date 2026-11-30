@@ -67,6 +67,7 @@ export function useHostScreenState(
   const [serverWorkspaces, setServerWorkspaces] = useState<ServerWorkspaces>(NO_SERVER_WORKSPACES)
   const [serverNotice, setServerNotice] = useState<string | null>(null)
   const [showWorkspaceOptions, setShowWorkspaceOptions] = useState(false)
+  const [showAddProject, setShowAddProject] = useState(false)
   const [actionTarget, setActionTarget] = useState<Worktree | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<Worktree | null>(null)
   const [confirmRemoveHost, setConfirmRemoveHost] = useState(false)
@@ -123,12 +124,14 @@ export function useHostScreenState(
     setServerNotice,
     setServerWorkspaces,
     setShowWorkspaceOptions,
+    setShowAddProject,
     setShowPinnedInGroups,
     setSleptIds,
     setWorktrees,
     setWorktreesLoaded,
     showNewWorktree,
     showWorkspaceOptions,
+    showAddProject,
     showPinnedInGroups,
     setView,
     rememberView,

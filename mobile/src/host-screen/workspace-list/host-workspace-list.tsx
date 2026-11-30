@@ -89,7 +89,10 @@ export function HostWorkspaceList({
   // over the list would hide one, so it shows once the sheets close, then clears itself.
   const { actionError, serverNotice, setActionError, setServerNotice } = state
   const sheetOpen =
-    state.showWorkspaceOptions || state.actionTarget !== null || state.showNewWorktree
+    state.showWorkspaceOptions ||
+    state.showAddProject ||
+    state.actionTarget !== null ||
+    state.showNewWorktree
   const notice = sheetOpen ? null : actionError || serverNotice || routeNotice || null
   // Keyed to the notice alone, so other updates to the page don't restart its three seconds.
   useEffect(() => {
