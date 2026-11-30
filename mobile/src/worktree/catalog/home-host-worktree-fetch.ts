@@ -26,6 +26,9 @@ import {
   type WorktreeCatalogSnapshot
 } from './worktree-catalog-snapshot-client'
 
+// Each connection's latest bots answer, kept when a read stops waiting on a slower one.
+const landedBotsAnswers = new WeakMap<RpcClient, HostBotsRead>()
+
 // Same pace as the workspace list's poll; agent status notices can arrive many times a second.
 const HOME_WORKTREE_REFRESH_FLOOR_MS = 3000
 
@@ -45,6 +48,8 @@ export type HomeWorktreeCounts = {
     ids: string | null
     records: Readonly<Record<string, WorkspaceLineage>> | undefined
   }
+  /** Bot homes by worktree id from the bots answer this read used. Never stored. */
+  botHomes?: ReadonlyMap<string, HomeAgentBot>
 }
 
 export const homeWorktreeCountsQuery = defineHostQuery<
@@ -54,9 +59,14 @@ export const homeWorktreeCountsQuery = defineHostQuery<
   family: HOME_WORKTREE_COUNTS_FAMILY,
   fetch: async (client, _target, _input, previous, { hostId }) => {
     // Bot homes are listed as bots, not worktrees; a host too old to name them keeps today's count.
-    const bots = readHostBots(client, hostBotsKey(hostId))
+    const bots = readHostBots(client, hostBotsKey(hostId)).then((answer) => {
+      landedBotsAnswers.set(client, answer)
+      return answer
+    })
     const catalog = await readWorktreeCatalogSnapshot(client, previous?.catalog)
-    const botByHomeId = botsByHomeWorktreeId(await bots)
+    // A slow bots.list must not hold back agent states; the latest answer that landed serves meanwhile.
+    const landed = landedBotsAnswers.get(client) ?? (previous?.botHomes ? undefined : await bots)
+    const botByHomeId = keptBotHomes(landed, previous?.botHomes)
     const folderRecords =
       botByHomeId.size > 0 ? await readFolderRecords(client, catalog, previous) : undefined
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the rows stay opaque because three screens project a row differently. Home reads `status`, `sidebarStatus` and its counts through their own guards, plus the host-typed `agents` the Agents list shows, and the `worktree-home-catalog` golden records the row it is given as `{worktreeId, displayName, repo, status}`.
@@ -71,6 +81,7 @@ export const homeWorktreeCountsQuery = defineHostQuery<
       agents: homeAgentEntries(unarchived, botByHomeId),
       unreadWorktreeIds: unarchived.flatMap((w) => (w.unread === true ? [w.worktreeId] : [])),
       catalog,
+      botHomes: botByHomeId,
       ...(folderRecords ? { folderRecords } : {})
     }
   },
@@ -130,6 +141,25 @@ async function readFolderRecords(
     : read?.kind === 'unavailable'
       ? { ids, records: kept?.records }
       : kept && { ids: null, records: kept.records }
+}
+
+/** The bot homes to list by: a fresh answer, else the last ones, reused when equal so an unchanged
+ *  read keeps its identity and redraws nothing. */
+function keptBotHomes(
+  landed: HostBotsRead | undefined,
+  kept: ReadonlyMap<string, HomeAgentBot> | undefined
+): ReadonlyMap<string, HomeAgentBot> {
+  if (!landed || (landed.kind === 'unreadable' && kept)) {
+    return kept ?? new Map()
+  }
+  const next = botsByHomeWorktreeId(landed)
+  const same =
+    kept?.size === next.size &&
+    [...next].every(([id, bot]) => {
+      const was = kept.get(id)
+      return was?.id === bot.id && was.name === bot.name && was.avatar === bot.avatar
+    })
+  return same && kept ? kept : next
 }
 
 function botsByHomeWorktreeId(answer: HostBotsRead): ReadonlyMap<string, HomeAgentBot> {

@@ -88,7 +88,8 @@ export function hostAgents(input: AgentListInput, hostId: string): HostAgents {
   const info = input.worktreeInfo[hostId]
   const connected = input.hostStates[hostId] === 'connected'
   // Only this connection's own read may show states; anything else is what the agents last were.
-  const liveAgents = connected && !info?.catalogUnavailable ? info?.agents : undefined
+  // A failed refresh keeps that read: one slow worktree.ps must not turn every running agent idle.
+  const liveAgents = connected ? info?.agents : undefined
   const live = liveAgents !== undefined
   const pending = (paneKey: string) => input.pendingActivity?.[agentListRowKey(hostId, paneKey)]
   // Only what the desktop lists, less what the phone just cleared; a cleared agent's workers stay, as roots.
