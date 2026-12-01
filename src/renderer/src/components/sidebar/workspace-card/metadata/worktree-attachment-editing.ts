@@ -46,7 +46,11 @@ export const ATTACHMENT_INPUT_KINDS = [
     value: 'azure-devops-pr',
     label: () => translate('workspace.links.kind.azure_devops_pr', 'Azure DevOps PR')
   },
-  { value: 'gitea-pr', label: () => translate('workspace.links.kind.gitea_pr', 'Gitea PR') }
+  { value: 'gitea-pr', label: () => translate('workspace.links.kind.gitea_pr', 'Gitea PR') },
+  {
+    value: 'codebase-mr',
+    label: () => translate('workspace.links.kind.codebase_mr', 'Codebase MR')
+  }
 ] as const
 export type AttachmentInputKind = (typeof ATTACHMENT_INPUT_KINDS)[number]['value']
 
@@ -62,7 +66,8 @@ export function workspaceAttachmentProviderLabel(item: WorkspaceAttachment): str
     jira: 'Jira',
     bitbucket: 'Bitbucket',
     'azure-devops': 'Azure DevOps',
-    gitea: 'Gitea'
+    gitea: 'Gitea',
+    codebase: 'Codebase'
   }
   return labels[item.provider]
 }
@@ -142,6 +147,9 @@ export function parseWorkspaceAttachmentInput(
   if (kind === 'gitlab-mr' || kind === 'gitlab-issue') {
     return { provider: 'gitlab', type: kind === 'gitlab-mr' ? 'mr' : 'issue', number }
   }
+  if (kind === 'codebase-mr') {
+    return { provider: 'codebase', type: 'pr', number }
+  }
   if (kind === 'bitbucket-pr' || kind === 'azure-devops-pr' || kind === 'gitea-pr') {
     const provider =
       kind === 'bitbucket-pr' ? 'bitbucket' : kind === 'gitea-pr' ? 'gitea' : 'azure-devops'
@@ -177,7 +185,9 @@ export function getActiveWorkspaceReviewKey(worktree: Worktree | undefined): str
             ? worktree.linkedAzureDevOpsPR === item.number
             : item.provider === 'gitea'
               ? worktree.linkedGiteaPR === item.number
-              : false
+              : item.provider === 'codebase'
+                ? worktree.linkedCodebaseMR === item.number
+                : false
   )
   return active ? getWorkspaceAttachmentKey(active) : null
 }
@@ -191,6 +201,14 @@ function parseOtherReviewUrl(value: string): WorkspaceAttachment | null {
   }
   if (url.username || url.password) {
     return null
+  }
+  // Codebase MR routes omit GitLab's `/-/` segment.
+  const codebase = /^(?!.*\/-\/).+\/merge_requests\/(\d+)\/?$/.exec(url.pathname)
+  const codebaseNumber = codebase ? Number(codebase[1]) : null
+  if (codebaseNumber !== null) {
+    return Number.isSafeInteger(codebaseNumber) && codebaseNumber > 0
+      ? { provider: 'codebase', type: 'pr', number: codebaseNumber, url: value }
+      : null
   }
   const match = /\/(pull-requests|pullrequest|pulls)\/(\d+)\/?$/.exec(url.pathname)
   if (!match) {

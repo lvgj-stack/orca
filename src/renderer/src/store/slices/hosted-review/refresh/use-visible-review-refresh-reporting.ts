@@ -62,6 +62,7 @@ function reportIdentity(state: AppState): string {
         worktree.linkedBitbucketPR,
         worktree.linkedAzureDevOpsPR,
         worktree.linkedGiteaPR,
+        worktree.linkedCodebaseMR,
         candidate.connectionState,
         candidate.executionHostId,
         candidate.cacheKey,

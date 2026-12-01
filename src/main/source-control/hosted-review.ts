@@ -37,6 +37,8 @@ function reviewLinkForProvider(
       return { linkedReviewNumber: input.linkedAzureDevOpsPR ?? null }
     case 'gitea':
       return { linkedReviewNumber: input.linkedGiteaPR ?? null }
+    case 'codebase':
+      return { linkedReviewNumber: input.linkedCodebaseMR ?? null }
   }
 }
 
@@ -57,6 +59,7 @@ export async function readHostedReviewForBranch(
     linkedBitbucketPR?: number | null
     linkedAzureDevOpsPR?: number | null
     linkedGiteaPR?: number | null
+    linkedCodebaseMR?: number | null
     currentHeadOid?: string | null
     /** Selected-worktree surfaces earn per-minute pacing (#11532). */
     active?: boolean
@@ -74,7 +77,8 @@ export async function readHostedReviewForBranch(
     input.linkedGitLabMR == null &&
     input.linkedBitbucketPR == null &&
     input.linkedAzureDevOpsPR == null &&
-    input.linkedGiteaPR == null
+    input.linkedGiteaPR == null &&
+    input.linkedCodebaseMR == null
   ) {
     return cachedHostedReviewOutcome(null)
   }

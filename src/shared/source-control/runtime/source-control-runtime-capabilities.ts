@@ -31,6 +31,9 @@ export const ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY =
 // Older servers lack bitbucket.connect; clients refuse rather than save the credential on the wrong machine.
 export const BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY = 'bitbucket.credentials.v1' as const
 
+// Hosts with this capability answer codebase.* review reads and writes and save a Codebase token.
+export const CODEBASE_REVIEW_RUNTIME_CAPABILITY = 'codebase.review.v1' as const
+
 export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GIT_HISTORY_REFS_CAPABILITY,
   GIT_GRAPH_TAB_CAPABILITY,
@@ -44,5 +47,6 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   MOBILE_GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
   GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY,
   GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY,
-  BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY
+  BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY,
+  CODEBASE_REVIEW_RUNTIME_CAPABILITY
 ] as const

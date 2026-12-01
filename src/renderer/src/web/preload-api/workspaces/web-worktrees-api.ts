@@ -79,6 +79,7 @@ export function createWorktreesApi(): NonNullable<Partial<PreloadApi>['worktrees
         linkedBitbucketPR: args.linkedBitbucketPR,
         linkedAzureDevOpsPR: args.linkedAzureDevOpsPR,
         linkedGiteaPR: args.linkedGiteaPR,
+        linkedCodebaseMR: args.linkedCodebaseMR,
         displayName: args.displayName,
         sparseCheckout: args.sparseCheckout,
         pushTarget: args.pushTarget,

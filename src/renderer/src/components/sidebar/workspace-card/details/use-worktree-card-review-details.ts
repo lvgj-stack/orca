@@ -111,6 +111,7 @@ export function useWorktreeCardReviewDetails({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodebaseMR,
     cachedBranchFallbackGitHubPRNumber,
     prDisplay
   } = resolveWorktreeCardReview(worktree, hostedReviewEntry, prCacheEntry, t)
@@ -137,6 +138,7 @@ export function useWorktreeCardReviewDetails({
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodebaseMR,
     cachedBranchFallbackGitHubPRNumber,
     prDisplay
   }

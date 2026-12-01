@@ -5,6 +5,7 @@ import type { MRInfo } from '../../shared/gitlab/gitlab-types'
 import type { AzureDevOpsPullRequestInfo } from '../azure-devops/pull-request-mappers'
 import type { BitbucketPullRequestInfo } from '../bitbucket/pull-request-mappers'
 import type { GiteaPullRequestInfo } from '../gitea/pull-request-mappers'
+import type { CodebaseMergeRequestInfo } from '../codebase/merge-request-mappers'
 
 export function mapGitHubReview(pr: PRInfo): HostedReviewInfo {
   return hostedReviewInfoFromGitHubPRInfo(pr)
@@ -74,5 +75,24 @@ export function mapGiteaReview(pr: GiteaPullRequestInfo): HostedReviewInfo {
     updatedAt: pr.updatedAt,
     mergeable: pr.mergeable,
     ...(pr.headSha ? { headSha: pr.headSha } : {})
+  }
+}
+
+export function mapCodebaseReview(mr: CodebaseMergeRequestInfo): HostedReviewInfo {
+  return {
+    provider: 'codebase',
+    number: mr.number,
+    title: mr.title,
+    state: mr.state,
+    url: mr.url,
+    status: mr.status,
+    ...(mr.checksSummary ? { checksSummary: mr.checksSummary } : {}),
+    updatedAt: mr.updatedAt,
+    mergeable: mr.mergeable,
+    reviewDecision: mr.reviewDecision,
+    mergeStateStatus: mr.mergeStateStatus,
+    autoMergeEnabled: mr.autoMergeEnabled,
+    ...(mr.headSha ? { headSha: mr.headSha } : {}),
+    ...(mr.baseRefName ? { baseRefName: mr.baseRefName } : {})
   }
 }

@@ -16,6 +16,7 @@ import {
 } from '../../checks-panel/presentation/check-presentation'
 import { ChecksList } from '../../checks-panel/presentation/checks-list'
 import type { ParentPrChecksRow } from './parent-pr-checks-row-types'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 type FolderWorkspacePrChecksRowProps = {
   row: ParentPrChecksRow
@@ -31,11 +32,11 @@ export function FolderWorkspacePrChecksRow({
   onLoadCheckDetails
 }: FolderWorkspacePrChecksRowProps): React.JSX.Element {
   const t = useTranslate()
-  const ReviewIcon = row.provider === 'gitlab' ? GitMerge : PullRequestIcon
+  const ReviewIcon = isMergeRequestProvider(row.provider) ? GitMerge : PullRequestIcon
   const StatusIcon = CHECK_ICON[row.checkTone] ?? CHECK_ICON.neutral
   const showStatusIcon = row.checkTone !== 'neutral'
   const animateStatusIcon = row.checkTone === 'pending'
-  const reviewProviderLabel = row.provider === 'gitlab' ? 'MR' : 'PR'
+  const reviewProviderLabel = isMergeRequestProvider(row.provider) ? 'MR' : 'PR'
   const toggleDetailsLabel = expanded
     ? t(
         'auto.components.rightSidebar.FolderWorkspacePrChecksPanel.hideDetails',

@@ -20,6 +20,10 @@ import {
   fetchGitLabMRDetailsForChecks,
   gitLabMRCommentsToPRComments
 } from '../review-data/gitlab-review-client'
+import {
+  readCodebaseDetailsIntoPanel,
+  type CodebaseDetailsReadOptions
+} from './checks-panel-codebase-details'
 import { checksPanelLoadErrorMessage } from '../review-data/checks-panel-forge-owner'
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
 import { isWslDistroNotRunningRefusal } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
@@ -28,7 +32,12 @@ import { runWithFinally } from '@/lib/run-with-finally'
 
 export type ChecksPanelPollingInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'hostedReviewCacheKey' | 'pr' | 'prCacheKey' | 'prNumber'
+  | 'activeGitLabReview'
+  | 'activeCodebaseReview'
+  | 'hostedReviewCacheKey'
+  | 'pr'
+  | 'prCacheKey'
+  | 'prNumber'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -58,6 +67,8 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     modelRef.current = model
   })
   const { activeGitLabReview, pr, prNumber, prCacheKey, branch, repo, hostedReviewCacheKey } = model
+  // GitLab and Codebase both read details per hosted review; GitHub reads checks per PR.
+  const hostedDetailsReview = activeGitLabReview ?? model.activeCodebaseReview
   const requestIdentity = JSON.stringify([
     repo?.id,
     repo?.path,
@@ -65,13 +76,13 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     repo?.connectionId,
     model.activeWorktree?.hostId,
     branch,
-    activeGitLabReview ? 'gitlab' : 'github',
-    activeGitLabReview?.number ?? prNumber,
-    activeGitLabReview?.headSha ?? pr?.headSha,
+    hostedDetailsReview?.provider ?? 'github',
+    hostedDetailsReview?.number ?? prNumber,
+    hostedDetailsReview?.headSha ?? pr?.headSha,
     pr?.prRepo?.owner,
     pr?.prRepo?.repo,
     pr?.prRepo?.host,
-    activeGitLabReview ? hostedReviewCacheKey : prCacheKey
+    hostedDetailsReview ? hostedReviewCacheKey : prCacheKey
   ])
   const gitLabDetailsLoadingGenerationRef = useRef(0)
   const fetchChecks = useCallback(
@@ -307,16 +318,29 @@ export function useChecksPanelPolling(model: ChecksPanelPollingInput) {
     []
   )
 
+  // Codebase reads checks and threads together, like GitLab, but has no pipeline row or job traces.
+  const fetchCodebaseDetails = useCallback(
+    (options: CodebaseDetailsReadOptions = {}) =>
+      readCodebaseDetailsIntoPanel(
+        modelRef.current,
+        policyRef.current,
+        gitLabDetailsLoadingGenerationRef,
+        options
+      ),
+    []
+  )
+
   useChecksDetailTimer({
     model,
     modelRef,
     policyRef,
     requestIdentity,
     fetchChecks,
-    fetchGitLabDetails
+    fetchGitLabDetails,
+    fetchCodebaseDetails
   })
 
-  return { fetchChecks, fetchGitLabDetails }
+  return { fetchChecks, fetchGitLabDetails, fetchCodebaseDetails }
 }
 
 export type ChecksPanelPollingState = ReturnType<typeof useChecksPanelPolling>

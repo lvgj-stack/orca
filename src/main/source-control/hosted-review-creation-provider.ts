@@ -91,6 +91,14 @@ export function reviewCopy(provider: HostedReviewProvider): {
       authInstruction: 'Set ORCA_AZURE_DEVOPS_TOKEN'
     }
   }
+  if (provider === 'codebase') {
+    return {
+      shortLabel: 'MR',
+      reviewLabel: 'merge request',
+      providerName: 'Codebase',
+      authInstruction: 'Connect Codebase in Settings > Integrations'
+    }
+  }
   if (provider === 'gitea') {
     return {
       shortLabel: 'PR',
@@ -128,6 +136,11 @@ export async function isProviderAuthenticated(
   }
   if (provider === 'gitea') {
     return (await import('../gitea/pull-request-creation')).isGiteaReviewCreationAuthenticated()
+  }
+  if (provider === 'codebase') {
+    return (
+      await import('../codebase/merge-request-creation')
+    ).isCodebaseReviewCreationAuthenticated()
   }
   if (provider === 'bitbucket') {
     // Bitbucket authentication must not fall through to GitHub login requirements.

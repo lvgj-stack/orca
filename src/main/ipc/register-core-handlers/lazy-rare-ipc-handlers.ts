@@ -31,6 +31,17 @@ export const BITBUCKET_IPC_CHANNELS = [
   'bitbucket:status'
 ] as const
 
+export const CODEBASE_IPC_CHANNELS = [
+  'codebase:checkRunDetails',
+  'codebase:connect',
+  'codebase:disconnect',
+  'codebase:mrAction',
+  'codebase:mrComment',
+  'codebase:mrDetails',
+  'codebase:status',
+  'codebase:updateMRTitle'
+] as const
+
 export const EXPORT_IPC_CHANNELS = ['export:html-to-pdf'] as const
 export const FEEDBACK_IPC_CHANNELS = ['feedback:submit'] as const
 export const LINK_PREVIEW_IPC_CHANNELS = ['linkPreview:get'] as const
@@ -43,6 +54,10 @@ export function registerLazyRareIpcHandlers(store: Store): void {
   registerLazyIpcHandleGroup(BITBUCKET_IPC_CHANNELS, async (ipc) => {
     const { registerBitbucketHandlers } = await import('../source-control/bitbucket')
     registerBitbucketHandlers(ipc)
+  })
+  registerLazyIpcHandleGroup(CODEBASE_IPC_CHANNELS, async (ipc) => {
+    const { registerCodebaseHandlers } = await import('../source-control/codebase')
+    registerCodebaseHandlers(store, ipc)
   })
   registerLazyIpcHandleGroup(FEEDBACK_IPC_CHANNELS, async (ipc) => {
     const { registerFeedbackHandlers } = await import('../feedback/feedback')

@@ -875,6 +875,14 @@ import {
 } from './skills/skills-params'
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
+  CodebaseCheckRunParams,
+  CodebaseConnectParams,
+  CodebaseMergeRequestActionParams,
+  CodebaseMergeRequestCommentParams,
+  CodebaseMergeRequestParams,
+  CodebaseMergeRequestTitleParams
+} from './source-control/codebase-params'
+import {
   GitAbortOperation,
   GitBlame,
   GitBranchCompare,
@@ -1589,6 +1597,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'clipboard.commitImageUpload': CommitImageUpload,
   'clipboard.saveImageAsTempFile': SaveImageAsTempFile,
   'clipboard.startImageUpload': StartImageUpload,
+  'codebase.checkRunDetails': CodebaseCheckRunParams,
+  'codebase.connect': CodebaseConnectParams,
+  'codebase.disconnect': null,
+  'codebase.mrAction': CodebaseMergeRequestActionParams,
+  'codebase.mrComment': CodebaseMergeRequestCommentParams,
+  'codebase.mrDetails': CodebaseMergeRequestParams,
+  'codebase.status': null,
+  'codebase.updateMRTitle': CodebaseMergeRequestTitleParams,
   'computer.capabilities': ComputerCapabilitiesParams,
   'computer.click': Click,
   'computer.drag': DragOfComputerSchemasParams,

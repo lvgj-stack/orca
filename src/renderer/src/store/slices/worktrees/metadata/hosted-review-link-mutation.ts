@@ -182,6 +182,7 @@ export function getHostedReviewLinkUpdates(
     linkedBitbucketPR: worktree.linkedBitbucketPR ?? null,
     linkedAzureDevOpsPR: worktree.linkedAzureDevOpsPR ?? null,
     linkedGiteaPR: worktree.linkedGiteaPR ?? null,
+    linkedCodebaseMR: worktree.linkedCodebaseMR ?? null,
     pushTarget: worktree.pushTarget
   }
 }

@@ -9,13 +9,14 @@ import { getReviewStateIcon } from '@/components/github/review-state-presentatio
 import '../activity/worktree-card-empty-inputs'
 import { PullRequestIcon } from '../identity/worktree-card-glyphs'
 import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 // Last-known review data; the marker lets offscreen rows drop it so reveal re-anchors its shared clock.
 export const STALE_REVIEW_SHIMMER =
   'stale-review-shimmer shimmer shimmer-duration-2400 shimmer-steps-30'
 
 export function getReviewLabel(review: WorktreeCardPrDisplay): 'MR' | 'PR' {
-  return review.provider === 'gitlab' ? 'MR' : 'PR'
+  return isMergeRequestProvider(review.provider) ? 'MR' : 'PR'
 }
 
 export function getProviderName(review: WorktreeCardPrDisplay): string {
@@ -30,6 +31,9 @@ export function getProviderName(review: WorktreeCardPrDisplay): string {
   }
   if (review.provider === 'gitea') {
     return 'Gitea'
+  }
+  if (review.provider === 'codebase') {
+    return 'Codebase'
   }
   return 'GitHub'
 }
@@ -88,7 +92,7 @@ export function ReviewIcon({
   showChecks?: boolean
 }): React.JSX.Element {
   const providerIcon =
-    variant === 'provider' && review.provider === 'gitlab' ? GitMerge : PullRequestIcon
+    variant === 'provider' && isMergeRequestProvider(review.provider) ? GitMerge : PullRequestIcon
   const Icon = getReviewStateIcon(review.state) ?? providerIcon
   return createElement(Icon, {
     className: cn(

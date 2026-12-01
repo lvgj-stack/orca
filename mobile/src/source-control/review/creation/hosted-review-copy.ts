@@ -1,7 +1,7 @@
 import { translate, type Translate } from '../../../i18n/mobile-i18n'
 import type { MobileHostedReviewCreateIntentProgress } from './mobile-hosted-review-create-intent'
 
-// Use the desktop provider vocabulary: GitLab says Merge Request.
+// Use the desktop provider vocabulary: GitLab and Codebase say Merge Request.
 export type HostedReviewCopy = {
   shortLabel: string
   reviewLabel: string
@@ -25,7 +25,7 @@ function mrCopy(t: Translate): HostedReviewCopy {
 }
 
 export function hostedReviewCopy(provider: string | undefined, t: Translate): HostedReviewCopy {
-  return provider === 'gitlab' ? mrCopy(t) : prCopy(t)
+  return provider === 'gitlab' || provider === 'codebase' ? mrCopy(t) : prCopy(t)
 }
 
 export function mobileHostedReviewCreateIntentProgressMessage(

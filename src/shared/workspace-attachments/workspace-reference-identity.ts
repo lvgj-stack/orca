@@ -143,6 +143,11 @@ function parseReferenceRoute(
   ) {
     return numberedReference(url, 'bitbucket', 'pr', `${bitbucket[1]}/pull-requests`, bitbucket[2])
   }
+  // Codebase MR routes omit GitLab's `/-/`; only a caller that knows the host is Codebase may claim them.
+  const codebase = /^(\/.+)\/merge_requests\/(\d+)(?:\/.*)?$/.exec(url.pathname)
+  if (codebase && providerHint === 'codebase') {
+    return numberedReference(url, 'codebase', 'pr', `${codebase[1]}/merge_requests`, codebase[2])
+  }
   const git = /^(\/[^/]+\/[^/]+)\/(pull|pulls|issues)\/(\d+)(?:\/.*)?$/.exec(url.pathname)
   if (git && url.hostname !== 'linear.app' && url.hostname !== 'gitlab.com') {
     const provider =

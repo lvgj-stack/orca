@@ -28,6 +28,7 @@ type LinkedReviewNumbers = {
   linkedBitbucketPR: number | null
   linkedAzureDevOpsPR: number | null
   linkedGiteaPR: number | null
+  linkedCodebaseMR: number | null
 }
 
 export type WorktreeCardPrDisplay =
@@ -64,6 +65,8 @@ function getLinkedReviewNumber(
       return links.linkedAzureDevOpsPR
     case 'gitea':
       return links.linkedGiteaPR
+    case 'codebase':
+      return links.linkedCodebaseMR
   }
 }
 
@@ -73,7 +76,7 @@ function makeLinkedReviewFallback(
   review: HostedReviewInfo | null | undefined,
   t: Translate = translate
 ): WorktreeCardPrDisplay {
-  const isMergeRequest = provider === 'gitlab'
+  const isMergeRequest = provider === 'gitlab' || provider === 'codebase'
   const unavailable = isMergeRequest
     ? t(
         'auto.components.sidebar.worktreeCardPrDisplay.mrDetailsUnavailable',
@@ -101,6 +104,7 @@ export function getWorktreeCardPrDisplay(
   linkedBitbucketPR: number | null = null,
   linkedAzureDevOpsPR: number | null = null,
   linkedGiteaPR: number | null = null,
+  linkedCodebaseMR: number | null = null,
   options: WorktreeCardPrDisplayOptions = {},
   t?: Translate
 ): WorktreeCardPrDisplay | null {
@@ -109,14 +113,16 @@ export function getWorktreeCardPrDisplay(
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
-    linkedGiteaPR
+    linkedGiteaPR,
+    linkedCodebaseMR
   }
   const hasLinkedReview =
     linkedPR !== null ||
     linkedGitLabMR !== null ||
     linkedBitbucketPR !== null ||
     linkedAzureDevOpsPR !== null ||
-    linkedGiteaPR !== null
+    linkedGiteaPR !== null ||
+    linkedCodebaseMR !== null
   if (
     review?.provider === 'github' &&
     isGitHubPRSuppressed(
@@ -171,6 +177,10 @@ export function getWorktreeCardPrDisplay(
 
   if (linkedGiteaPR !== null) {
     return makeLinkedReviewFallback('gitea', linkedGiteaPR, review, t)
+  }
+
+  if (linkedCodebaseMR !== null) {
+    return makeLinkedReviewFallback('codebase', linkedCodebaseMR, review, t)
   }
 
   return null

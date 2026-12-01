@@ -16,9 +16,9 @@ import {
   mapGitHubReview,
   mapGitLabReview
 } from './forge-review-mappers'
-import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
+import { codebaseForgeProvider } from './codebase-forge-provider'
+import { forgeConnectionId, hostedReviewExecutionArgs } from './forge-provider-execution'
 import {
-  hasHostedReviewLocalGitOptions,
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
@@ -56,19 +56,6 @@ export type ForgeProvider = {
     executionHostId: ExecutionHostId,
     options?: HostedReviewExecutionOptions
   ): Promise<CreateHostedReviewResult>
-}
-
-/** Forge CLIs/API clients run here; only their Git reads route to SSH. */
-function forgeConnectionId(context: ForgeProviderRepositoryContext): string | null {
-  return hostedReviewSshConnectionId(context.executionHostId)
-}
-
-function hostedReviewExecutionArgs(
-  options: HostedReviewExecutionOptions
-): [] | [HostedReviewExecutionOptions] {
-  return hasHostedReviewLocalGitOptions(options)
-    ? [{ localGitExecOptions: getHostedReviewLocalGitOptions(options) }]
-    : []
 }
 
 const gitLabForgeProvider = {
@@ -302,11 +289,13 @@ const giteaForgeProvider = {
 } satisfies ForgeProvider
 
 // Preserve precedence when multiple providers can interpret a remote.
+// Codebase precedes Gitea, which claims every self-hosted remote it can parse.
 export const FORGE_PROVIDERS = [
   gitLabForgeProvider,
   gitHubForgeProvider,
   bitbucketForgeProvider,
   azureDevOpsForgeProvider,
+  codebaseForgeProvider,
   giteaForgeProvider
 ] as const satisfies readonly ForgeProvider[]
 

@@ -13,6 +13,7 @@ export const INTEGRATION_SETTING_TARGET_IDS = {
   bitbucket: 'integrations-bitbucket',
   azuredevops: 'integrations-azure-devops',
   gitea: 'integrations-gitea',
+  codebase: 'integrations-codebase',
   jira: JIRA_INTEGRATION_SECTION_ID,
   linear: LINEAR_INTEGRATION_SECTION_ID
 } as const
@@ -169,6 +170,35 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword(
         'auto.components.settings.integrations.search.8c568d761c',
         'pull request'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.2ec2bd328c',
+        'api token'
+      )
+    ]
+  },
+  {
+    targetSectionId: INTEGRATION_SETTING_TARGET_IDS.codebase,
+    title: translate(
+      'components.settings.integrations.search.codebaseTitle',
+      'Codebase integration'
+    ),
+    description: translate(
+      'components.settings.integrations.search.codebaseDescription',
+      'Codebase merge requests via a personal access token or a token command.'
+    ),
+    keywords: [
+      ...translateSearchKeyword(
+        'components.settings.integrations.search.codebaseKeyword',
+        'codebase'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.c450244ad7',
+        'integration'
+      ),
+      ...translateSearchKeyword(
+        'components.settings.integrations.search.mergeRequestKeyword',
+        'merge request'
       ),
       ...translateSearchKeyword(
         'auto.components.settings.integrations.search.2ec2bd328c',

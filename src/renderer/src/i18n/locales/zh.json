@@ -23253,6 +23253,62 @@
       "TerminalRendering": {
         "boldBrightTitle": "以亮色绘制粗体文本",
         "boldBrightDescription": "使用八种基础 ANSI 颜色的明亮变体绘制粗体文本。关闭后保持其常规颜色。"
+      },
+      "codebase": {
+        "credentials": {
+          "error": {
+            "invalidInput": "Codebase 凭据无效",
+            "tokenRequired": "请输入个人访问令牌。",
+            "commandRequired": "请输入一个能输出 Codebase 令牌的命令。",
+            "hostRequired": "请输入 Codebase 服务器的 Git 主机，例如 code.example.com。",
+            "commandFailed": "令牌命令执行失败或没有输出令牌。请先在终端里运行检查，然后重试。",
+            "rejected": "Codebase 拒绝了此凭据。请检查令牌或命令后重试。",
+            "unreachable": "无法连接 Codebase。请检查网络和主机后重试。"
+          },
+          "connectFailed": "连接失败",
+          "title": "连接 Codebase",
+          "environmentManaged": "已由 ORCA_CODEBASE_* 环境变量配置。取消这些变量后才能在此保存。",
+          "savedLocally": "保存在这台电脑上。Orca 会在匹配的 Git 远端上使用它处理合并请求。",
+          "hosts": "Git 主机",
+          "hostsHint": "Git 远端 URL 中的主机名，多个用逗号分隔。",
+          "authModeLabel": "Codebase 认证方式",
+          "modeCommand": "令牌命令",
+          "modeToken": "个人访问令牌",
+          "token": "个人访问令牌",
+          "command": "令牌命令",
+          "commandHint": "令牌过期时不经 shell 直接运行。它需要输出令牌本身，或包含 jwt / token 字段的 JSON。",
+          "close": "关闭",
+          "cancel": "取消",
+          "verifying": "验证中…",
+          "connect": "连接",
+          "hostsPlaceholder": "code.example.com",
+          "commandPlaceholder": "my-cli auth token --json",
+          "savedOnServer": "发送到所选 Orca 服务器并保存在那里。服务器只接受个人访问令牌。"
+        },
+        "card": {
+          "statusLoadFailed": "无法检查已保存的 Codebase 凭据。",
+          "authModeCommand": "令牌命令",
+          "authModeToken": "个人访问令牌",
+          "disconnectFailed": "无法移除已保存的 Codebase 凭据。",
+          "connectedDescription": "{{value0}} · 合并请求、检查与评审",
+          "description": "为托管在 Codebase 上的仓库提供合并请求、检查与评审。",
+          "edit": "编辑凭据",
+          "connect": "连接",
+          "credentialName": "你的 Codebase 令牌",
+          "disconnect": "断开 Codebase",
+          "setupHint": "使用个人访问令牌，或一个能输出短期令牌的 CLI 命令来连接。远程 Orca 服务器读取 ORCA_CODEBASE_HOSTS 以及 ORCA_CODEBASE_TOKEN 或 ORCA_CODEBASE_TOKEN_COMMAND。",
+          "environmentManaged": "已由 ORCA_CODEBASE_* 环境变量配置。",
+          "recheck": "重新检查",
+          "remoteSetupHint": "在此 Orca 服务器上保存个人访问令牌，或在其运行环境中设置 ORCA_CODEBASE_HOSTS 以及 ORCA_CODEBASE_TOKEN 或 ORCA_CODEBASE_TOKEN_COMMAND。"
+        }
+      },
+      "integrations": {
+        "search": {
+          "codebaseTitle": "Codebase 集成",
+          "codebaseDescription": "通过个人访问令牌或令牌命令接入 Codebase 合并请求。",
+          "codebaseKeyword": "codebase",
+          "mergeRequestKeyword": "合并请求"
+        }
       }
     },
     "agentChildRow": {
@@ -23630,6 +23686,32 @@
         "sendNotesToAgent_other": "将 {{count}} 条备注发送给智能体",
         "sentNotesStillListed": "备注已发送，但仍在列表中。",
         "removeSentNotes": "移除"
+      }
+    },
+    "rightSidebar": {
+      "checksPanel": {
+        "codebaseCommentsUnavailable": "无法加载 Codebase 评论。",
+        "codebaseCommentingUnavailable": "此合并请求暂不可评论。"
+      },
+      "codebaseMerge": {
+        "mergeable": "合并",
+        "mergeableTooltip": "Codebase 显示此 MR 可以合并",
+        "conflicts": "存在冲突",
+        "conflictsTooltip": "Codebase 报告存在合并冲突",
+        "draft": "草稿",
+        "draftTooltip": "此合并请求仍是草稿",
+        "checksFailed": "检查未通过",
+        "checksFailedTooltip": "Codebase 要求失败的检查通过后才能合并此 MR",
+        "reviewRequired": "需要评审",
+        "reviewRequiredTooltip": "Codebase 要求评审规则通过后才能合并此 MR",
+        "mergeQueue": "需要合并队列",
+        "mergeQueueTooltip": "此仓库通过 Codebase 合并队列合并；请在 Codebase 上打开 MR 加入队列",
+        "checking": "检查中",
+        "checkingTooltip": "Codebase 尚未报告此 MR 是否可合并",
+        "blocked": "已阻塞",
+        "blockedTooltip": "Codebase 报告此合并请求被阻塞（{{value0}}）",
+        "checksRunning": "检查进行中",
+        "checksRunningTooltip": "Codebase 正在等待检查完成，之后才能合并此 MR"
       }
     }
   },
@@ -25805,7 +25887,8 @@
         "jira_task_url": "Jira 任务（URL）",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codebase_mr": "Codebase MR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -26629,6 +26712,10 @@
       "hostSaveFailed": "Orca 已验证主机，但无法保存。请检查本地设置存储并重试",
       "repairSaveFailed": "Orca 已验证服务器，但无法保存新的配对。请检查本地设置存储并重试",
       "repairCloudWorkspace": "此服务器属于一个云工作区，该工作区恢复运行时会再次与其配对"
+    },
+    "codebase": {
+      "needsNewerServer": "请升级远程 Orca 服务器后再在其上使用 Codebase 合并请求。",
+      "credentialsNeedNewerServer": "请升级远程 Orca 服务器后再在其上保存 Codebase 令牌。"
     }
   },
   "native": {

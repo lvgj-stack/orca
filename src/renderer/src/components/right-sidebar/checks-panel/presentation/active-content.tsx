@@ -24,6 +24,7 @@ import { openAnnotationLocation } from '@/components/editor/check-details/action
 import { useTranslate } from '@/i18n/use-translate'
 import type { ChecksPanelActiveContentModel } from './active-content-props'
 import { ChecksPanelReviewHeader } from './review-header'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 export function ChecksPanelActiveContent({
   model,
@@ -68,6 +69,10 @@ export function ChecksPanelActiveContent({
     getGitLabProjectRef,
     gitLabPipelineCheck,
     handleAddPRComment,
+    handleCodebaseAddComment,
+    handleCodebaseReply,
+    handleCodebaseResolve,
+    activeCodebaseReview,
     handleCancelEdit,
     handleDeleteComment,
     handleEditComment,
@@ -110,7 +115,7 @@ export function ChecksPanelActiveContent({
   if (!activeReview) {
     return null
   }
-  const reviewShortLabel = activeReview.provider === 'gitlab' ? 'MR' : 'PR'
+  const reviewShortLabel = isMergeRequestProvider(activeReview.provider) ? 'MR' : 'PR'
   // A failed GitLab parent leads even when its partial job list passes; failed jobs keep their Fix.
   const shouldShowReviewTriageStrip =
     activeConflictReview !== null ||
@@ -295,18 +300,26 @@ export function ChecksPanelActiveContent({
         loadingSkeleton={coldComments}
         commentsRead={commentsLoaded}
         reviewKind={reviewShortLabel}
-        commentsDisabled={!canTargetPRComments}
-        commentsDisabledReason={commentsDisabledReason}
+        commentsDisabled={!canTargetPRComments && !activeCodebaseReview}
+        commentsDisabledReason={activeCodebaseReview ? undefined : commentsDisabledReason}
         selectionContextKey={stateRequestKey}
         selectionClearRequest={commentsSelectionClearRequest}
         resolveCommentsWithAIDisabled={Boolean(resolveCommentsWithAIDisabledReason)}
         resolveCommentsWithAIDisabledReason={resolveCommentsWithAIDisabledReason}
-        onAddComment={pr ? handleAddPRComment : undefined}
+        onAddComment={
+          pr ? handleAddPRComment : activeCodebaseReview ? handleCodebaseAddComment : undefined
+        }
         onResolveSelectedCommentsWithAI={
           sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
         }
-        onReply={pr ? handleReplyToComment : undefined}
-        onResolve={pr || activeGitLabReview ? handleResolve : undefined}
+        onReply={pr ? handleReplyToComment : activeCodebaseReview ? handleCodebaseReply : undefined}
+        onResolve={
+          pr || activeGitLabReview
+            ? handleResolve
+            : activeCodebaseReview
+              ? handleCodebaseResolve
+              : undefined
+        }
         onEditComment={pr ? handleEditComment : undefined}
         onDeleteComment={pr ? handleDeleteComment : undefined}
         onSetReaction={canTargetPRComments ? handleSetReaction : undefined}

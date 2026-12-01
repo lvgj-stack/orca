@@ -17,6 +17,7 @@ import type { ChecksPanelHostedReviewModifierDestination } from '../review-actio
 import { useTranslate } from '@/i18n/use-translate'
 import { PullRequestIcon, prStateColor } from './check-presentation'
 import { HostedReviewUnlinkMenuItem } from '@/components/source-control/HostedReviewUnlinkMenuItem'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 type ChecksPanelReviewHeaderProps = {
   review: ChecksPanelReview
@@ -41,12 +42,12 @@ export function ChecksPanelReviewHeader({
 }: ChecksPanelReviewHeaderProps): React.JSX.Element {
   const t = useTranslate()
   const reviewNumberLabel = review.provider === 'gitlab' ? `!${review.number}` : `#${review.number}`
-  const ReviewIcon = review.provider === 'gitlab' ? GitMerge : PullRequestIcon
-  const reviewHostLabel = review.provider === 'gitlab' ? 'GitLab' : 'GitHub'
-  const moreActionsLabel =
-    review.provider === 'gitlab'
-      ? t('auto.components.right.sidebar.ChecksPanel.gitlabMoreActions', 'More MR actions')
-      : t('auto.components.right.sidebar.ChecksPanel.653c105ecc', 'More PR actions')
+  const ReviewIcon = isMergeRequestProvider(review.provider) ? GitMerge : PullRequestIcon
+  const reviewHostLabel =
+    review.provider === 'gitlab' ? 'GitLab' : review.provider === 'codebase' ? 'Codebase' : 'GitHub'
+  const moreActionsLabel = isMergeRequestProvider(review.provider)
+    ? t('auto.components.right.sidebar.ChecksPanel.gitlabMoreActions', 'More MR actions')
+    : t('auto.components.right.sidebar.ChecksPanel.653c105ecc', 'More PR actions')
   const openTitle = t(
     'auto.components.right.sidebar.ChecksPanel.5c88c6db07',
     'Open on {{value0}}',
@@ -103,7 +104,7 @@ export function ChecksPanelReviewHeader({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           <HostedReviewUnlinkMenuItem
-            reviewLabel={review.provider === 'gitlab' ? 'MR' : 'PR'}
+            reviewLabel={isMergeRequestProvider(review.provider) ? 'MR' : 'PR'}
             reviewIdentifier={reviewNumberLabel}
             providerLabel={reviewHostLabel}
             disabled={!canUnlinkReview}
@@ -111,7 +112,7 @@ export function ChecksPanelReviewHeader({
           />
           <DropdownMenuItem onSelect={onLinkAnotherReview}>
             <Link className="size-3.5" />
-            {review.provider === 'gitlab'
+            {isMergeRequestProvider(review.provider)
               ? t('auto.components.right.sidebar.ChecksPanel.gitlabLinkAnother', 'Link another MR')
               : t('auto.components.right.sidebar.ChecksPanel.07871c0589', 'Link another PR')}
           </DropdownMenuItem>

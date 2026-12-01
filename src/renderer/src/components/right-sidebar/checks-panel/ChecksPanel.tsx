@@ -13,6 +13,7 @@ import { useChecksPanelManualRefresh } from './refresh/use-checks-panel-manual-r
 import { useChecksPanelEntryRefreshAndTitleActions } from './refresh/use-checks-panel-entry-refresh-and-title-actions'
 import { useChecksPanelCommentResolution } from './comments/use-checks-panel-comment-resolution'
 import { useChecksPanelCommentMutations } from './comments/use-checks-panel-comment-mutations'
+import { useChecksPanelCodebaseComments } from './comments/use-checks-panel-codebase-comments'
 import { useChecksPanelAiQueue } from './review-actions/use-checks-panel-ai-queue'
 import { useChecksPanelAiAcknowledgement } from './review-actions/use-checks-panel-ai-acknowledgement'
 import { useChecksPanelCheckAndReviewActions } from './review-actions/use-checks-panel-check-and-review-actions'
@@ -46,8 +47,12 @@ export default function ChecksPanel(): React.JSX.Element {
     resolutionModel,
     useChecksPanelCommentMutations(resolutionModel)
   )
-  const acknowledgementModel = Object.assign(
+  const codebaseCommentsModel = Object.assign(
     mutationModel,
+    useChecksPanelCodebaseComments(mutationModel)
+  )
+  const acknowledgementModel = Object.assign(
+    codebaseCommentsModel,
     useChecksPanelAiAcknowledgement(mutationModel)
   )
   const queueModel = Object.assign(
@@ -70,7 +75,9 @@ export default function ChecksPanel(): React.JSX.Element {
     (model.activeReview?.provider === 'github' && model.prRefreshState?.status === 'error'
       ? getChecksPanelRefreshErrorBannerLine(model.prRefreshState.errorType, t)
       : null) ?? model.manualRefreshError
-  const canReadDetails = Boolean(model.repo && (model.prNumber || model.activeGitLabReview))
+  const canReadDetails = Boolean(
+    model.repo && (model.prNumber || model.activeGitLabReview || model.activeCodebaseReview)
+  )
   const canShowLoading =
     showActive &&
     model.isPanelVisible &&

@@ -40,6 +40,7 @@ export type ChecksPanelManualRefreshInput = Pick<
   Pick<
     ChecksPanelContextState,
     | 'activeGitLabReview'
+    | 'activeCodebaseReview'
     | 'activeReview'
     | 'fallbackGitHubPRNumber'
     | 'hostedReview'
@@ -49,6 +50,7 @@ export type ChecksPanelManualRefreshInput = Pick<
     | 'linkedAzureDevOpsPR'
     | 'linkedBitbucketPR'
     | 'linkedGiteaPR'
+    | 'linkedCodebaseMR'
     | 'linkedGitLabMR'
     | 'linkedPR'
     | 'pr'
@@ -56,5 +58,5 @@ export type ChecksPanelManualRefreshInput = Pick<
     | 'prNumber'
   > &
   Pick<ChecksPanelReviewState, 'hostedReviewCreateProvider'> &
-  Pick<ChecksPanelPollingState, 'fetchGitLabDetails'> &
+  Pick<ChecksPanelPollingState, 'fetchGitLabDetails' | 'fetchCodebaseDetails'> &
   Pick<ChecksPanelComposerState, 'isCurrentAsyncResult'>

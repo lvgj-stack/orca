@@ -19,6 +19,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 export function resolveCheckRunDetailsFixCheck(
   check: PRCheckDetail,
@@ -109,7 +110,7 @@ export function buildCheckRunDetailsFixBasePrompt(args: {
     ? { [getCheckDetailsPromptKey(resolvedCheck, 0)]: args.details }
     : undefined
   return buildFixBrokenChecksPrompt({
-    reviewKind: review.provider === 'gitlab' ? 'MR' : 'PR',
+    reviewKind: isMergeRequestProvider(review.provider) ? 'MR' : 'PR',
     reviewNumber: review.number,
     reviewTitle: review.title,
     reviewUrl: review.url,

@@ -188,7 +188,10 @@ function formatMobileHostedReviewCreateError(
   if (!pushed) {
     return result.error
   }
-  const prefix = provider === 'gitlab' ? /^Create MR failed:\s*/i : /^Create PR failed:\s*/i
+  const prefix =
+    provider === 'gitlab' || provider === 'codebase'
+      ? /^Create MR failed:\s*/i
+      : /^Create PR failed:\s*/i
   return translate(
     'sourceControl.hostedReviewCreate.pushSucceeded',
     'Push succeeded, but {{shortLabel}} creation failed: {{error}}',

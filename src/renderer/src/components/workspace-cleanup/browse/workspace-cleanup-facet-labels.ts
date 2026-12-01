@@ -109,6 +109,8 @@ export function getWorkspaceCleanupReviewProviderLabel(provider: HostedReviewPro
       return 'Azure DevOps'
     case 'gitea':
       return 'Gitea'
+    case 'codebase':
+      return 'Codebase'
     case 'unsupported':
       return translate('components.workspace.cleanup.browse.review.otherProvider', 'Other')
   }

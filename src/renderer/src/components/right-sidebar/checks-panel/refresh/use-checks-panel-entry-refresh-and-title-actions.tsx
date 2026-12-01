@@ -12,10 +12,12 @@ import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-re
 import type { ChecksPanelPollingState } from './use-checks-panel-polling'
 import type { ChecksPanelReviewDataState } from '../review-data/use-checks-panel-review-data'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
+import { saveCodebaseReviewTitle } from '../review-data/codebase-review-client'
 
 type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   ChecksPanelContextState,
   | 'activeGitLabReview'
+  | 'activeCodebaseReview'
   | 'activeReview'
   | 'clearTitleInputFocusTimer'
   | 'fallbackGitHubPRNumber'
@@ -25,6 +27,7 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
   | 'linkedAzureDevOpsPR'
   | 'linkedBitbucketPR'
   | 'linkedGiteaPR'
+  | 'linkedCodebaseMR'
   | 'linkedGitLabMR'
   | 'linkedPR'
   | 'pr'
@@ -54,7 +57,7 @@ type ChecksPanelEntryRefreshAndTitleActionsInput = Pick<
     | 'titleInputRef'
   > &
   Pick<ChecksPanelReviewState, 'checksFetchedAt' | 'commentsFetchedAt' | 'prFetchedAt'> &
-  Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails'> &
+  Pick<ChecksPanelPollingState, 'fetchChecks' | 'fetchGitLabDetails' | 'fetchCodebaseDetails'> &
   Pick<ChecksPanelReviewDataState, 'fetchComments'>
 
 export function useChecksPanelEntryRefreshAndTitleActions(
@@ -62,6 +65,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
 ) {
   const {
     activeGitLabReview,
+    activeCodebaseReview,
     activeReview,
     activeWorktree,
     activeWorktreeId,
@@ -74,6 +78,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     fetchChecks,
     fetchComments,
     fetchGitLabDetails,
+    fetchCodebaseDetails,
     fetchHostedReviewForBranch,
     fetchPRForBranch,
     hostedReviewCacheKey,
@@ -83,6 +88,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodebaseMR,
     linkedGitLabMR,
     linkedPR,
     mountedRef,
@@ -102,13 +108,17 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     titleInputFocusTimerRef,
     titleInputRef
   } = model
+  // Hosted-details reviews (GitLab, Codebase) refresh through their card and one details read.
+  const isCodebaseReviewContext = Boolean(activeCodebaseReview || linkedCodebaseMR !== null)
+  const hostedDetailsReview = activeGitLabReview ?? activeCodebaseReview
+  const reviewProvider = activeReview?.provider
   const handleEntryRefresh = useCallback(
     (options: { refreshChecks: boolean; refreshComments: boolean }) => {
       if (!repo || !branch || !activeWorktreeId) {
         return
       }
       // Tab entry is automatic: preserve rate-limit guards and force only panes already known stale.
-      if (isGitLabReviewContext) {
+      if (isGitLabReviewContext || isCodebaseReviewContext) {
         void fetchHostedReviewForBranch(repo.path, branch, {
           force: true,
           repoId: repo.id,
@@ -119,11 +129,14 @@ export function useChecksPanelEntryRefreshAndTitleActions(
           linkedGitLabMR,
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
-          linkedGiteaPR
+          linkedGiteaPR,
+          linkedCodebaseMR
         })
         // Entering the tab is a user act: it may start a stopped WSL distro (E9).
         if (activeGitLabReview) {
           void fetchGitLabDetails()
+        } else if (activeCodebaseReview) {
+          void fetchCodebaseDetails()
         }
         return
       }
@@ -137,6 +150,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     },
     [
       activeGitLabReview,
+      activeCodebaseReview,
       activeWorktree?.head,
       activeWorktreeId,
       branch,
@@ -145,11 +159,14 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       fetchChecks,
       fetchComments,
       fetchGitLabDetails,
+      fetchCodebaseDetails,
       fetchHostedReviewForBranch,
       isGitLabReviewContext,
+      isCodebaseReviewContext,
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodebaseMR,
       linkedGitLabMR,
       linkedPR,
       repo
@@ -159,7 +176,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
   // Check freshness on tab entry to catch external changes before TTL expiry; see docs/refresh-on-checks-tab.md.
   const entryKey =
     isPanelVisible && repo && !isFolder && branch
-      ? `${activeWorktreeId ?? ''}::${activeGitLabReview ? hostedReviewCacheKey : prCacheKey}`
+      ? `${activeWorktreeId ?? ''}::${hostedDetailsReview ? hostedReviewCacheKey : prCacheKey}`
       : ''
   const lastEntryKeyRef = useRef<string>('')
   useEffect(() => {
@@ -214,7 +231,7 @@ export function useChecksPanelEntryRefreshAndTitleActions(
     // Details read the panel's live model, so a write that settles after a repo/link switch must not reuse its MR number.
     const requestContextKey = panelContextKey
     const isRequestCurrent = (): boolean => panelContextKeyRef.current === requestContextKey
-    if (activeReview?.provider === 'gitlab') {
+    if (reviewProvider === 'gitlab' || reviewProvider === 'codebase') {
       const refreshedReview = await refreshHostedReviewCard(fetchHostedReviewForBranch, {
         repoPath: repo.path,
         repoId: repo.id,
@@ -226,16 +243,23 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         linkedGitLabMR,
         linkedBitbucketPR,
         linkedAzureDevOpsPR,
-        linkedGiteaPR
+        linkedGiteaPR,
+        linkedCodebaseMR
       }).catch(() => null)
-      const refreshedGitLabReview =
-        refreshedReview?.provider === 'gitlab' ? refreshedReview : activeGitLabReview
-      if (refreshedGitLabReview) {
+      const refreshedDetailsReview =
+        refreshedReview?.provider === reviewProvider ? refreshedReview : hostedDetailsReview
+      // Why: not commitAsCurrent — an old or fallback MR must not claim the review the panel now shows; the
+      // result-key check lets details land only on the selected review, and a new selection loads its own.
+      if (refreshedDetailsReview && reviewProvider === 'gitlab') {
         await fetchGitLabDetails({
-          mrNumberOverride: refreshedGitLabReview.number,
-          headShaOverride: refreshedGitLabReview.headSha,
-          // Why: not commitAsCurrent — an old or fallback MR must not claim the review the panel now shows; the
-          // result-key check lets details land only on the selected review, and a new selection loads its own.
+          mrNumberOverride: refreshedDetailsReview.number,
+          headShaOverride: refreshedDetailsReview.headSha,
+          isRequestCurrent
+        })
+      } else if (refreshedDetailsReview) {
+        await fetchCodebaseDetails({
+          numberOverride: refreshedDetailsReview.number,
+          headShaOverride: refreshedDetailsReview.headSha,
           isRequestCurrent
         })
       }
@@ -261,20 +285,23 @@ export function useChecksPanelEntryRefreshAndTitleActions(
       linkedGitLabMR,
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
-      linkedGiteaPR
+      linkedGiteaPR,
+      linkedCodebaseMR
     }).catch(() => null)
   }, [
-    activeGitLabReview,
-    activeReview?.provider,
+    hostedDetailsReview,
+    reviewProvider,
     activeWorktreeId,
     branch,
     fallbackGitHubPRNumber,
     fetchGitLabDetails,
+    fetchCodebaseDetails,
     fetchHostedReviewForBranch,
     fetchPRForBranch,
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodebaseMR,
     linkedGitLabMR,
     linkedPR,
     panelContextKey,
@@ -331,6 +358,8 @@ export function useChecksPanelEntryRefreshAndTitleActions(
         if (!result.ok) {
           toast.error(codeHostErrorText(result))
         }
+      } else if (activeReview.provider === 'codebase') {
+        await saveCodebaseReviewTitle(repo, activeWorktree, activeReview.number, nextTitle)
       } else {
         if (!pr) {
           return

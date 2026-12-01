@@ -17,7 +17,8 @@ export function useChecksDetailTimer({
   policyRef,
   requestIdentity,
   fetchChecks,
-  fetchGitLabDetails
+  fetchGitLabDetails,
+  fetchCodebaseDetails
 }: {
   model: ChecksPanelPollingInput
   modelRef: RefObject<ChecksPanelPollingInput>
@@ -25,9 +26,11 @@ export function useChecksDetailTimer({
   requestIdentity: string
   fetchChecks: ChecksPanelPollingState['fetchChecks']
   fetchGitLabDetails: ChecksPanelPollingState['fetchGitLabDetails']
+  fetchCodebaseDetails: ChecksPanelPollingState['fetchCodebaseDetails']
 }): void {
   const {
     activeGitLabReview,
+    activeCodebaseReview,
     pr,
     prNumber,
     isPanelVisible,
@@ -39,14 +42,16 @@ export function useChecksDetailTimer({
     prevChecksRef
   } = model
   const isGitLabReview = activeGitLabReview !== null
-  // A new identity always schedules this timer's wake read, which settles what it resets. GitHub
-  // comments have their own read (review data), so only a GitLab read owns comments here.
+  // GitLab and Codebase reads own their comments; GitHub comments have their own read (review data).
+  const isCodebaseReview = Boolean(activeCodebaseReview)
+  const isHostedDetailsReview = isGitLabReview || isCodebaseReview
+  // A new identity always schedules this timer's wake read, which settles what it resets.
   const [readIdentity, setReadIdentity] = useState(requestIdentity)
   if (readIdentity !== requestIdentity) {
     setReadIdentity(requestIdentity)
     setChecks(null)
     setChecksLoading(false)
-    if (isGitLabReview) {
+    if (isHostedDetailsReview) {
       setComments(undefined)
       setCommentsLoading(false)
     }
@@ -70,7 +75,7 @@ export function useChecksDetailTimer({
       pollIntervalRef.current = 60_000
       prevChecksRef.current = ''
     }
-    if (!isPanelVisible || (!isGitLabReview && !prNumber)) {
+    if (!isPanelVisible || (!isHostedDetailsReview && !prNumber)) {
       wakeNextReadRef.current = true
       return
     }
@@ -86,9 +91,10 @@ export function useChecksDetailTimer({
     }
     const policyDelay = (cadence: PRAutoRefreshCadence = ownerCadence()): number | null => {
       const current = modelRef.current
+      const hostedReview = current.activeGitLabReview ?? current.activeCodebaseReview
       return policyRef.current.delayMs(
-        current.activeGitLabReview?.state ?? current.pr?.state,
-        current.activeGitLabReview?.status ?? current.pr?.checksStatus,
+        hostedReview?.state ?? current.pr?.state,
+        hostedReview?.status ?? current.pr?.checksStatus,
         current.pollIntervalRef.current,
         cadence
       )
@@ -98,7 +104,7 @@ export function useChecksDetailTimer({
     // GitHub checks are running a return pulls the poll forward (past the cooldown): GitHub shows
     // a finish at once.
     const returnReadDue = (now: number): boolean => {
-      if (!isGitLabReview && policyRef.current.checksRunning()) {
+      if (!isHostedDetailsReview && policyRef.current.checksRunning()) {
         return true
       }
       const defaultDelay = ownerCadence() === 'default' ? null : policyDelay('default')
@@ -146,11 +152,13 @@ export function useChecksDetailTimer({
           () =>
             isGitLabReview
               ? fetchGitLabDetails(shown ? {} : { background: true })
-              : fetchChecks({
-                  force,
-                  ...(shown ? { wakeWslDistro: true } : {}),
-                  ...(background ? { background: true } : {})
-                }),
+              : isCodebaseReview
+                ? fetchCodebaseDetails()
+                : fetchChecks({
+                    force,
+                    ...(shown ? { wakeWslDistro: true } : {}),
+                    ...(background ? { background: true } : {})
+                  }),
           () => {
             if (inFlightRef.current?.token === token) {
               inFlightRef.current = null
@@ -218,15 +226,19 @@ export function useChecksDetailTimer({
     policyRef,
     fetchChecks,
     fetchGitLabDetails,
+    fetchCodebaseDetails,
     isPanelVisible,
     isGitLabReview,
+    isCodebaseReview,
+    isHostedDetailsReview,
     prNumber,
     pollIntervalRef,
     prevChecksRef
   ])
 
-  const aggregatePending = (activeGitLabReview?.status ?? pr?.checksStatus) === 'pending'
-  const reviewState = activeGitLabReview?.state ?? pr?.state
+  const hostedDetailsReview = activeGitLabReview ?? activeCodebaseReview
+  const aggregatePending = (hostedDetailsReview?.status ?? pr?.checksStatus) === 'pending'
+  const reviewState = hostedDetailsReview?.state ?? pr?.state
   const previousPendingRef = useRef(aggregatePending)
   useEffect(() => {
     if (previousPendingRef.current !== aggregatePending) {

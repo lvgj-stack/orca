@@ -3318,6 +3318,19 @@
       "workers_other": "{{count}} workers"
     },
     "settings": {
+      "codebase": {
+        "credentials": {
+          "error": {
+            "commandFailed": "The token command failed or printed no token. Run it in a terminal to check it, then try again.",
+            "commandRequired": "Enter a command that prints a Codebase token.",
+            "hostRequired": "Enter the Git host of your Codebase server, for example code.example.com.",
+            "invalidInput": "Invalid Codebase credentials",
+            "rejected": "Codebase rejected this credential. Check the token or command, then try again.",
+            "tokenRequired": "Enter a personal access token.",
+            "unreachable": "Could not reach Codebase. Check your connection and the host, then try again."
+          }
+        }
+      },
       "workspaceCleanup": {
         "activity": {
           "chatsDeletedCount_one": "1 chat deleted",

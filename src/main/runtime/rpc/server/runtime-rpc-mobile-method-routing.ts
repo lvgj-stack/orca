@@ -189,6 +189,11 @@ export const EXECUTION_HOST_METHODS = [
   // Cross-repo lookup: lets the mobile Smart picker resolve a pasted github.com URL for a different repo.
   'github.workItemByOwnerRepo',
   'github.workItemDetails',
+  'codebase.checkRunDetails',
+  'codebase.mrAction',
+  'codebase.mrComment',
+  'codebase.mrDetails',
+  'codebase.updateMRTitle',
   'gitlab.addIssueComment',
   'gitlab.addMRComment',
   'gitlab.createIssue',

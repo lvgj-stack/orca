@@ -24,6 +24,7 @@ import type { ChecksPanelControllerState } from '../panel/use-checks-panel-contr
 import type { ChecksPanelCommentResolutionState } from '../comments/use-checks-panel-comment-resolution'
 import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-review-state'
 import type { ChecksPanelComposerState } from './use-checks-panel-composer-state'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 type ChecksPanelAiQueueInput = Pick<
   ChecksPanelContextState,
@@ -150,7 +151,7 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
         'Review and edit the full command input before starting an agent.'
       ),
       prompt: buildResolvePullRequestConflictsPrompt({
-        reviewKind: activeConflictReview.provider === 'gitlab' ? 'MR' : 'PR',
+        reviewKind: isMergeRequestProvider(activeConflictReview.provider) ? 'MR' : 'PR',
         baseRef: activeConflictReview.conflictSummary?.baseRef,
         entries: conflictFiles.map((path) => ({ path })),
         worktreePath: activeWorktreePath ?? null
@@ -256,7 +257,7 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
       title: t(
         'auto.components.right.sidebar.ChecksPanel.d00ebdc402',
         'Resolve {{value0}} Comments With AI',
-        { value0: activeReview.provider === 'gitlab' ? 'MR' : 'PR' }
+        { value0: isMergeRequestProvider(activeReview.provider) ? 'MR' : 'PR' }
       ),
       // Why: promise a resolve only when a pinned target can reach a resolvable selected thread.
       description:
@@ -270,7 +271,7 @@ export function useChecksPanelAiQueue(model: ChecksPanelAiQueueInput) {
               'Review and edit the full command input before starting an agent.'
             ),
       prompt: buildPRCommentsResolutionPrompt({
-        reviewKind: activeReview.provider === 'gitlab' ? 'MR' : 'PR',
+        reviewKind: isMergeRequestProvider(activeReview.provider) ? 'MR' : 'PR',
         reviewNumber: activeReview.number,
         reviewTitle: activeReview.title,
         reviewUrl: activeReview.url,

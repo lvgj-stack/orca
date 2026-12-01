@@ -183,6 +183,7 @@ export class RuntimeHostedReviewCommands {
     linkedBitbucketPR?: number | null
     linkedAzureDevOpsPR?: number | null
     linkedGiteaPR?: number | null
+    linkedCodebaseMR?: number | null
   }): Promise<HostedReviewForBranchReply> {
     const repo = await this.deps.resolveRepo(args.repoSelector)
     const executionOptions = this.deps.getExecutionOptions(repo, args.admissionTier ?? 'background')
@@ -200,6 +201,7 @@ export class RuntimeHostedReviewCommands {
       linkedBitbucketPR: args.linkedBitbucketPR ?? null,
       linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
       linkedGiteaPR: args.linkedGiteaPR ?? null,
+      linkedCodebaseMR: args.linkedCodebaseMR ?? null,
       ...executionOptions
     })
     const review = read.review
@@ -233,6 +235,7 @@ export class RuntimeHostedReviewCommands {
           linkedBitbucketPR: args.linkedBitbucketPR ?? null,
           linkedAzureDevOpsPR: args.linkedAzureDevOpsPR ?? null,
           linkedGiteaPR: args.linkedGiteaPR ?? null,
+          linkedCodebaseMR: args.linkedCodebaseMR ?? null,
           currentHeadOid: args.currentHeadOid ?? null,
           ...executionOptions
         }),

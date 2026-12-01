@@ -26,6 +26,7 @@ export const WorktreeAdoptProvisionedRoot = lazyZodSchema(() =>
     linkedBitbucketPR: create.linkedBitbucketPR,
     linkedAzureDevOpsPR: create.linkedAzureDevOpsPR,
     linkedGiteaPR: create.linkedGiteaPR,
+    linkedCodebaseMR: create.linkedCodebaseMR,
     linkedWorkItem: create.linkedWorkItem,
     linkedItems: create.linkedItems,
     linkedTaskSourceContext: create.linkedTaskSourceContext,

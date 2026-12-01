@@ -9,6 +9,7 @@ import { selectReviewCacheEntry } from '../../source-control/review/review-cache
 import { selectChecksPanelReview } from './checks-panel-review'
 import type { HostedReviewInfo as ChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { isGitLabChecksPanelReview } from '../review-data/gitlab-review-client'
+import { isCodebaseChecksPanelReview } from '../review-data/codebase-review-client'
 import { clearPendingPRCommentAiAck } from '../comments/pr-comments-ai-launch-ack'
 import {
   buildGitHubPRRefreshStateClearToken,
@@ -213,6 +214,7 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     activeWorktree?.linkedBitbucketPR ??
     activeWorktree?.linkedAzureDevOpsPR ??
     activeWorktree?.linkedGiteaPR ??
+    activeWorktree?.linkedCodebaseMR ??
     null
   // Branch lookup loses fork/deleted-head PRs; prefer known review numbers from metadata/cache.
   const linkedPR = activeWorktree?.linkedPR ?? null
@@ -222,6 +224,7 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
   const linkedBitbucketPR = activeWorktree?.linkedBitbucketPR ?? null
   const linkedAzureDevOpsPR = activeWorktree?.linkedAzureDevOpsPR ?? null
   const linkedGiteaPR = activeWorktree?.linkedGiteaPR ?? null
+  const linkedCodebaseMR = activeWorktree?.linkedCodebaseMR ?? null
   const activeReview: ChecksPanelReview | null = selectChecksPanelReview({
     hostedReview,
     pr,
@@ -230,9 +233,11 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     linkedGitLabMR,
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
-    linkedGiteaPR
+    linkedGiteaPR,
+    linkedCodebaseMR
   })
   const activeGitLabReview = isGitLabChecksPanelReview(activeReview) ? activeReview : null
+  const activeCodebaseReview = isCodebaseChecksPanelReview(activeReview) ? activeReview : null
   const isGitLabReviewContext = Boolean(activeGitLabReview || linkedGitLabMR !== null)
   const activeConflictReview = activeReview?.mergeable === 'CONFLICTING' ? activeReview : null
   const prRefreshState = useAppStore((s) =>
@@ -342,8 +347,10 @@ export function useChecksPanelContextState(model: ChecksPanelContextStateInput) 
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodebaseMR,
     activeReview,
     activeGitLabReview,
+    activeCodebaseReview,
     isGitLabReviewContext,
     activeConflictReview,
     prRefreshState,

@@ -24355,6 +24355,62 @@
       },
       "git": {
         "branchPrefixHostGitUsername": "Git username on {{host}}"
+      },
+      "codebase": {
+        "credentials": {
+          "error": {
+            "invalidInput": "Invalid Codebase credentials",
+            "tokenRequired": "Enter a personal access token.",
+            "commandRequired": "Enter a command that prints a Codebase token.",
+            "hostRequired": "Enter the Git host of your Codebase server, for example code.example.com.",
+            "commandFailed": "The token command failed or printed no token. Run it in a terminal to check it, then try again.",
+            "rejected": "Codebase rejected this credential. Check the token or command, then try again.",
+            "unreachable": "Could not reach Codebase. Check your connection and the host, then try again."
+          },
+          "connectFailed": "Connection failed",
+          "title": "Connect Codebase",
+          "environmentManaged": "Set by ORCA_CODEBASE_* environment variables. Unset them to save one here.",
+          "savedLocally": "Saved on this computer. Orca uses it for merge requests on matching Git remotes.",
+          "hosts": "Git hosts",
+          "hostsHint": "The host in your Git remote URL. Separate several with commas.",
+          "authModeLabel": "Codebase authentication method",
+          "modeCommand": "Token command",
+          "modeToken": "Personal access token",
+          "token": "Personal access token",
+          "command": "Token command",
+          "commandHint": "Runs without a shell whenever the token expires. It must print the token, or JSON with a jwt or token field.",
+          "close": "Close",
+          "cancel": "Cancel",
+          "verifying": "Verifying…",
+          "connect": "Connect",
+          "hostsPlaceholder": "code.example.com",
+          "commandPlaceholder": "my-cli auth token --json",
+          "savedOnServer": "Sent to the selected Orca server and stored there. Servers accept a personal access token only."
+        },
+        "card": {
+          "statusLoadFailed": "Could not check for a saved Codebase credential.",
+          "authModeCommand": "Token command",
+          "authModeToken": "Personal access token",
+          "disconnectFailed": "Could not remove the saved Codebase credential.",
+          "connectedDescription": "{{value0}} · Merge requests, checks and reviews",
+          "description": "Merge requests, checks and reviews for Codebase-hosted repositories.",
+          "edit": "Edit credentials",
+          "connect": "Connect",
+          "credentialName": "Your Codebase token",
+          "disconnect": "Disconnect Codebase",
+          "setupHint": "Connect with a personal access token, or a CLI command that prints a short-lived token. Remote Orca servers read ORCA_CODEBASE_HOSTS with ORCA_CODEBASE_TOKEN or ORCA_CODEBASE_TOKEN_COMMAND.",
+          "environmentManaged": "Configured by ORCA_CODEBASE_* environment variables.",
+          "recheck": "Re-check",
+          "remoteSetupHint": "Save a personal access token on this Orca server, or set ORCA_CODEBASE_HOSTS with ORCA_CODEBASE_TOKEN or ORCA_CODEBASE_TOKEN_COMMAND where it runs."
+        }
+      },
+      "integrations": {
+        "search": {
+          "codebaseTitle": "Codebase integration",
+          "codebaseDescription": "Codebase merge requests via a personal access token or a token command.",
+          "codebaseKeyword": "codebase",
+          "mergeRequestKeyword": "merge request"
+        }
       }
     },
     "agentChildRow": {
@@ -24734,6 +24790,32 @@
         "sendNotesToAgent_other": "Send {{count}} notes to an agent",
         "sentNotesStillListed": "Notes sent, but they're still in the list.",
         "removeSentNotes": "Remove"
+      }
+    },
+    "rightSidebar": {
+      "checksPanel": {
+        "codebaseCommentsUnavailable": "Could not load Codebase comments.",
+        "codebaseCommentingUnavailable": "Commenting is unavailable for this merge request."
+      },
+      "codebaseMerge": {
+        "mergeable": "Merge",
+        "mergeableTooltip": "Codebase says this MR can merge",
+        "conflicts": "Conflicts",
+        "conflictsTooltip": "Codebase reports merge conflicts",
+        "draft": "Draft",
+        "draftTooltip": "This merge request is still a draft",
+        "checksFailed": "Checks failed",
+        "checksFailedTooltip": "Codebase requires the failing checks to pass before this MR can merge",
+        "reviewRequired": "Review required",
+        "reviewRequiredTooltip": "Codebase requires the review rules to pass before this MR can merge",
+        "mergeQueue": "Merge queue required",
+        "mergeQueueTooltip": "This repository merges through the Codebase merge queue; open the MR on Codebase to enqueue it",
+        "checking": "Checking",
+        "checkingTooltip": "Codebase has not reported whether this MR can merge",
+        "blocked": "Blocked",
+        "blockedTooltip": "Codebase reports this merge request is blocked ({{value0}})",
+        "checksRunning": "Checks running",
+        "checksRunningTooltip": "Codebase is waiting for checks to finish before this MR can merge"
       }
     }
   },
@@ -26217,7 +26299,8 @@
         "jira_task_url": "Jira task (URL)",
         "bitbucket_pr": "Bitbucket PR",
         "azure_devops_pr": "Azure DevOps PR",
-        "gitea_pr": "Gitea PR"
+        "gitea_pr": "Gitea PR",
+        "codebase_mr": "Codebase MR"
       },
       "mrReference": "MR !{{number}}",
       "prReference": "PR #{{number}}",
@@ -27276,6 +27359,10 @@
       "hostSaveFailed": "Orca verified the host but could not save it. Check local settings storage and try again.",
       "repairSaveFailed": "Orca verified the server but could not save the new pairing. Check local settings storage and try again.",
       "repairCloudWorkspace": "This server belongs to a cloud workspace, which pairs it again when it resumes."
+    },
+    "codebase": {
+      "needsNewerServer": "Update the remote Orca server to use Codebase merge requests there.",
+      "credentialsNeedNewerServer": "Update the remote Orca server to save a Codebase token there."
     }
   },
   "native": {

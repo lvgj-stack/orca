@@ -40,6 +40,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { getGitHubPRStackMergeBlocker, getGitHubPRStackMergeScope } from './github-pr-stack-merge'
+import { presentCodebaseMRMergeState } from './codebase-mr-merge-state'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 export default function HostedReviewActions({
   review,
@@ -60,7 +62,11 @@ export default function HostedReviewActions({
     (s) => getDeleteStateForWorktreeHost(worktree, s.deleteStateByWorktreeId)?.isDeleting ?? false
   )
   const isGitLab = review.provider === 'gitlab'
-  const { shortLabel, reviewLabel } = localizedHostedReviewCopy(isGitLab ? 'gitlab' : 'github', t)
+  const isCodebase = review.provider === 'codebase'
+  const { shortLabel, reviewLabel } = localizedHostedReviewCopy(
+    isGitLab ? 'gitlab' : isCodebase ? 'codebase' : 'github',
+    t
+  )
   const stackMergeScope = useMemo(
     () => (githubPR?.stack ? getGitHubPRStackMergeScope(githubPR.stack, review.number) : null),
     [githubPR?.stack, review.number]
@@ -86,6 +92,9 @@ export default function HostedReviewActions({
   const mergePresentation = useMemo(() => {
     if (isGitLab) {
       return { ...presentGitLabMRMergeState(review, t), autoMergeAction: null }
+    }
+    if (isCodebase) {
+      return { ...presentCodebaseMRMergeState(review, t), autoMergeAction: null }
     }
     const presentation = presentGitHubPRMergeState(
       {
@@ -132,6 +141,7 @@ export default function HostedReviewActions({
   }, [
     githubPR,
     isGitLab,
+    isCodebase,
     review,
     stackMergeLabel,
     stackMergeScope,
@@ -178,12 +188,15 @@ export default function HostedReviewActions({
     runWorktreeDelete(worktree.id, worktree.hostId ? { expectedHostId: worktree.hostId } : {})
   }, [worktree.hostId, worktree.id])
 
-  if (review.state === 'draft' && (review.provider === 'github' || review.provider === 'gitlab')) {
+  if (
+    review.state === 'draft' &&
+    (review.provider === 'github' || isMergeRequestProvider(review.provider))
+  ) {
     return (
       <DraftReviewActions
         shortLabel={shortLabel}
         reviewLabel={reviewLabel}
-        isGitLab={isGitLab}
+        isGitLab={isMergeRequestProvider(review.provider)}
         readying={readying}
         stateUpdating={stateUpdating}
         actionError={actionError}
@@ -219,7 +232,7 @@ export default function HostedReviewActions({
                     onClick={() =>
                       mergePresentation.autoMergeAction && !mergePresentation.directMergeAvailable
                         ? void handleAutoMerge()
-                        : void handleMerge(mergeMethods.defaultMethod)
+                        : void handleMerge(isCodebase ? undefined : mergeMethods.defaultMethod)
                     }
                     disabled={primaryMergeDisabled}
                   >
@@ -245,8 +258,10 @@ export default function HostedReviewActions({
                               'Working...'
                             )
                         : mergePresentation.directMergeAvailable
-                          ? (stackMergeLabel ??
-                            getPullRequestMergeMethodLabel(mergeMethods.defaultMethod, t))
+                          ? isCodebase
+                            ? mergePresentation.label
+                            : (stackMergeLabel ??
+                              getPullRequestMergeMethodLabel(mergeMethods.defaultMethod, t))
                           : (mergePresentation.autoMergeAction?.label ?? mergePresentation.label)}
                     </span>
                   </Button>

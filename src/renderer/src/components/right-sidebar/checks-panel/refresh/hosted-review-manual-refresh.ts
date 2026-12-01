@@ -21,7 +21,9 @@ export function checksPanelManualRefreshProvider(
           ? 'azure-devops'
           : model.linkedGiteaPR != null
             ? 'gitea'
-            : model.hostedReviewCreateProvider)
+            : model.linkedCodebaseMR != null
+              ? 'codebase'
+              : model.hostedReviewCreateProvider)
   )
 }
 
@@ -82,7 +84,8 @@ export function refreshHostedReviewForClick(
     linkedGitLabMR: model.linkedGitLabMR,
     linkedBitbucketPR: model.linkedBitbucketPR,
     linkedAzureDevOpsPR: model.linkedAzureDevOpsPR,
-    linkedGiteaPR: model.linkedGiteaPR
+    linkedGiteaPR: model.linkedGiteaPR,
+    linkedCodebaseMR: model.linkedCodebaseMR
   })
 }
 
@@ -91,7 +94,7 @@ export async function refreshChecksPanelHostedReview(
   provider: HostedReviewProvider,
   isCurrentRequest: () => boolean
 ): Promise<'review' | 'no-review' | 'superseded'> {
-  const { repo, branch, activeGitLabReview, fetchGitLabDetails } = model
+  const { repo, branch, activeGitLabReview, fetchGitLabDetails, fetchCodebaseDetails } = model
   if (!repo || !branch) {
     return 'superseded'
   }
@@ -103,6 +106,27 @@ export async function refreshChecksPanelHostedReview(
   )
   if (!isCurrentRequest()) {
     return 'superseded'
+  }
+  if (provider === 'codebase') {
+    const published = model.hostedReviewCacheKey
+      ? useAppStore.getState().hostedReviewCache[model.hostedReviewCacheKey]?.data
+      : undefined
+    const codebaseReview =
+      published?.provider === 'codebase'
+        ? published
+        : refreshedReview?.provider === 'codebase'
+          ? refreshedReview
+          : null
+    if (!codebaseReview) {
+      return 'no-review'
+    }
+    await fetchCodebaseDetails({
+      numberOverride: codebaseReview.number,
+      headShaOverride: codebaseReview.headSha,
+      commitAsCurrent: true,
+      isRequestCurrent: isCurrentRequest
+    })
+    return 'review'
   }
   if (provider !== 'gitlab') {
     return 'review'

@@ -29,6 +29,7 @@ export function useSourceControlHostedReviewCreated({
   linkedGitHubPR,
   linkedGitLabMR,
   linkedGiteaPR,
+  linkedCodebaseMR,
   refreshActiveGitStatusAfterMutation,
   setRightSidebarOpen,
   setRightSidebarTab,
@@ -45,6 +46,7 @@ export function useSourceControlHostedReviewCreated({
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
+  linkedCodebaseMR: SourceControlLinkedReviews['linkedCodebaseMR']
   refreshActiveGitStatusAfterMutation: SourceControlStatusRefresh['refreshActiveGitStatusAfterMutation']
   setRightSidebarOpen: SourceControlStoreActions['setRightSidebarOpen']
   setRightSidebarTab: SourceControlStoreActions['setRightSidebarTab']
@@ -81,6 +83,7 @@ export function useSourceControlHostedReviewCreated({
           linkedBitbucketPR,
           linkedAzureDevOpsPR,
           linkedGiteaPR,
+          linkedCodebaseMR,
           ...createdLink.lookup
         }
         if (result.provider === 'gitlab') {
@@ -144,6 +147,7 @@ export function useSourceControlHostedReviewCreated({
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodebaseMR,
       linkedGitHubPR,
       linkedGitLabMR,
       setRightSidebarOpen,

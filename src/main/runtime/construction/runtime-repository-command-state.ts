@@ -1,6 +1,9 @@
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { Worktree } from '../../../shared/worktree/types'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+import {
+  getRepoRoutingConnectionId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../shared/execution-host/execution-host'
 import { splitWorktreeId } from '../../../shared/worktree/id'
 import { runtimeVisibleRepos } from '../workspaces/catalog/runtime-visible-catalog'
 import { createScopedWorktreeReads } from '../workspaces/catalog/scoped-worktree-row-resolution'
@@ -187,6 +190,21 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
         Boolean(worktree)
       ),
       repos: targetRepos
+    }
+  }
+
+  /** Path and Git routing for a token-backed forge call (Codebase) this host answers for a remote client. */
+  async resolveForgeRepoExecution(selector: string): Promise<{
+    path: string
+    routingConnectionId: string | null
+    options: { localGitExecOptions?: { wslDistro?: string } }
+  }> {
+    const repo = await this.resolveRepoSelector(selector)
+    const localGitExecOptions = this.getLocalGitExecutionOptionArgs(repo)[0]
+    return {
+      path: repo.path,
+      routingConnectionId: getRepoRoutingConnectionId(repo),
+      options: localGitExecOptions ? { localGitExecOptions } : {}
     }
   }
 

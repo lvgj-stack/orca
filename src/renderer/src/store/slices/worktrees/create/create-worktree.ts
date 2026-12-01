@@ -68,6 +68,7 @@ export function createCreateWorktree(
     linkedBitbucketPR,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodebaseMR,
     compareBaseRef,
     options
   ) => {
@@ -96,6 +97,7 @@ export function createCreateWorktree(
       linkedBitbucketPR,
       linkedAzureDevOpsPR,
       linkedGiteaPR,
+      linkedCodebaseMR,
       compareBaseRef,
       options
     }

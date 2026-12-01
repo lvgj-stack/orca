@@ -15,6 +15,7 @@ import { isGitHubPRSuppressed } from '../../../../../shared/worktree/hosted-revi
 import './workspace-cleanup-host-indexes'
 import { getWorkspaceCleanupCandidateHostId } from '../../../../../shared/workspace-cleanup/workspace-cleanup-host-identity'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { isMergeRequestProvider } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 export type WorkspaceCleanupReviewInfo = {
   hasReview: boolean
@@ -193,7 +194,7 @@ function getLinkedReviewFallback(
 }
 
 function getReviewShortLabel(provider: HostedReviewProvider): string {
-  return provider === 'gitlab' ? 'MR' : 'PR'
+  return isMergeRequestProvider(provider) ? 'MR' : 'PR'
 }
 
 function getBranchDisplayName(branch: string): string {

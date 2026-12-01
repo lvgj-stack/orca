@@ -4,6 +4,7 @@ import type { HostedReviewInfo } from '../../../../../../shared/source-control/h
 import { cn } from '@/lib/class-names'
 import { PullRequestIcon } from '../../checks-panel/presentation/check-presentation'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 function hostedReviewStateClass(review: HostedReviewInfo): string {
   if (review.state === 'merged') {
@@ -41,13 +42,13 @@ export function HostedReviewIcon({
   review: HostedReviewInfo
   className?: string
 }): React.JSX.Element {
-  const providerIcon = review.provider === 'gitlab' ? GitMerge : PullRequestIcon
+  const providerIcon = isMergeRequestProvider(review.provider) ? GitMerge : PullRequestIcon
   const Icon = hostedReviewStateIcon(review) ?? providerIcon
   return React.createElement(Icon, { className: cn(className, hostedReviewStateClass(review)) })
 }
 
 function hostedReviewLabel(review: HostedReviewInfo): string {
-  return `${review.provider === 'gitlab' ? 'MR' : 'PR'} #${review.number}`
+  return `${isMergeRequestProvider(review.provider) ? 'MR' : 'PR'} #${review.number}`
 }
 
 export function HostedReviewHeaderLink({

@@ -120,6 +120,8 @@ export function useChecksPanelReviewLinkActions(
       return
     }
     const openedScopeKey = reviewLinkScopeKey
+    // The dialog edits GitLab or Codebase links; other providers have no separate MR slot.
+    const isCodebase = activeReview.provider === 'codebase'
     openModal('edit-meta', {
       worktreeId: activeWorktreeId,
       // Pin the dialog owner because workspace IDs can repeat across hosts.
@@ -127,15 +129,17 @@ export function useChecksPanelReviewLinkActions(
       executionHostId: activeWorktree.hostId,
       currentDisplayName: activeWorktree.displayName,
       currentIssue: activeWorktree.linkedIssue,
-      reviewProvider: 'gitlab',
-      currentReview: activeWorktree.linkedGitLabMR ?? activeReview.number,
+      reviewProvider: isCodebase ? 'codebase' : 'gitlab',
+      currentReview: isCodebase
+        ? (activeWorktree.linkedCodebaseMR ?? activeReview.number)
+        : (activeWorktree.linkedGitLabMR ?? activeReview.number),
       currentComment: activeWorktree.comment,
       focus: 'pr',
       suppressHostedReviewRefresh: true,
       afterSave: async ({
         updates
       }: {
-        updates?: { linkedPR?: unknown; linkedGitLabMR?: unknown }
+        updates?: { linkedPR?: unknown; linkedGitLabMR?: unknown; linkedCodebaseMR?: unknown }
       }) => {
         const actionGeneration = reviewLinkActionGenerationRef.current + 1
         reviewLinkActionGenerationRef.current = actionGeneration
@@ -145,7 +149,7 @@ export function useChecksPanelReviewLinkActions(
         if (!isActionCurrent()) {
           return
         }
-        const nextMR = updates?.linkedGitLabMR
+        const nextMR = isCodebase ? updates?.linkedCodebaseMR : updates?.linkedGitLabMR
         if (typeof nextMR !== 'number') {
           return
         }
@@ -153,10 +157,11 @@ export function useChecksPanelReviewLinkActions(
           repoId: repo.id,
           repoOwnerExecutionHostId: activeWorktree.hostId,
           linkedGitHubPR: null,
-          linkedGitLabMR: nextMR,
+          linkedGitLabMR: isCodebase ? null : nextMR,
           linkedBitbucketPR: null,
           linkedAzureDevOpsPR: null,
-          linkedGiteaPR: null
+          linkedGiteaPR: null,
+          linkedCodebaseMR: isCodebase ? nextMR : null
         })
       }
     })

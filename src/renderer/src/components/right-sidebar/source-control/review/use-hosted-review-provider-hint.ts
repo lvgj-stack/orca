@@ -30,7 +30,8 @@ export function useSourceControlHostedReviewProviderHint({
   linkedBitbucketPR,
   linkedGitHubPR,
   linkedGitLabMR,
-  linkedGiteaPR
+  linkedGiteaPR,
+  linkedCodebaseMR
 }: {
   activeRepo: SourceControlWorktreeContext['activeRepo']
   activeRepoId: string | null
@@ -48,6 +49,7 @@ export function useSourceControlHostedReviewProviderHint({
   linkedGitHubPR: SourceControlLinkedReviews['linkedGitHubPR']
   linkedGitLabMR: SourceControlLinkedReviews['linkedGitLabMR']
   linkedGiteaPR: SourceControlLinkedReviews['linkedGiteaPR']
+  linkedCodebaseMR: SourceControlLinkedReviews['linkedCodebaseMR']
 }) {
   const shouldResolveHostedReviewCreation =
     isBranchVisible &&
@@ -87,6 +89,7 @@ export function useSourceControlHostedReviewProviderHint({
         linkedBitbucketPR,
         linkedAzureDevOpsPR,
         linkedGiteaPR,
+        linkedCodebaseMR,
         remoteInferredProvider: remoteInferredHostedReviewProvider
       }),
     [
@@ -99,6 +102,7 @@ export function useSourceControlHostedReviewProviderHint({
       linkedGitHubPR,
       linkedGitLabMR,
       linkedGiteaPR,
+      linkedCodebaseMR,
       remoteInferredHostedReviewProvider
     ]
   )
@@ -110,7 +114,8 @@ export function useSourceControlHostedReviewProviderHint({
       fallbackGitHubPRNumber !== null ||
       linkedGitLabMR !== null ||
       linkedAzureDevOpsPR !== null ||
-      linkedGiteaPR !== null
+      linkedGiteaPR !== null ||
+      linkedCodebaseMR !== null
 
     if (!hasConcreteProviderHint) {
       return
@@ -132,6 +137,7 @@ export function useSourceControlHostedReviewProviderHint({
     hostedReviewCreationProviderHintRef,
     linkedAzureDevOpsPR,
     linkedGiteaPR,
+    linkedCodebaseMR,
     linkedGitHubPR,
     linkedGitLabMR,
     provisionalHostedReviewProvider

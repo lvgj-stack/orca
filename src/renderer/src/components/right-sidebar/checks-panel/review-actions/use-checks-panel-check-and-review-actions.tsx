@@ -21,6 +21,7 @@ import type { GitHubPRStackMapNavigationModifiers } from '../../hosted-review/pr
 import type { ChecksPanelCheckAndReviewActionsInput } from './check-and-review-action-dependencies'
 import { useChecksPanelReviewLinkActions } from './use-checks-panel-review-link-actions'
 import { runWithFinally } from '@/lib/run-with-finally'
+import { isMergeRequestProvider } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 
 export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndReviewActionsInput) {
   const {
@@ -42,6 +43,7 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
     linkedAzureDevOpsPR,
     linkedBitbucketPR,
     linkedGiteaPR,
+    linkedCodebaseMR,
     linkedGitLabMR,
     panelContextKey,
     panelContextKeyRef,
@@ -125,7 +127,7 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
           return
         }
         const basePrompt = buildFixBrokenChecksPrompt({
-          reviewKind: activeReview.provider === 'gitlab' ? 'MR' : 'PR',
+          reviewKind: isMergeRequestProvider(activeReview.provider) ? 'MR' : 'PR',
           reviewNumber: activeReview.number,
           reviewTitle: activeReview.title,
           reviewUrl: activeReview.url,
@@ -207,7 +209,8 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
               linkedGitLabMR,
               linkedBitbucketPR,
               linkedAzureDevOpsPR,
-              linkedGiteaPR
+              linkedGiteaPR,
+              linkedCodebaseMR
             }).catch(() => null)
             if (!isCurrentRequestContext()) {
               return
@@ -329,6 +332,7 @@ export function useChecksPanelCheckAndReviewActions(model: ChecksPanelCheckAndRe
       linkedAzureDevOpsPR,
       linkedBitbucketPR,
       linkedGiteaPR,
+      linkedCodebaseMR,
       linkedGitLabMR,
       panelContextKey,
       prCacheKey,

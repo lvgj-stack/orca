@@ -1,3 +1,4 @@
+import type { ChecksPanelCodebaseCommentsState } from '../comments/use-checks-panel-codebase-comments'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelCommentResolutionState } from '../comments/use-checks-panel-comment-resolution'
@@ -48,6 +49,7 @@ export type ChecksPanelActiveContentModel = Pick<
     ChecksPanelContextState,
     | 'activeConflictReview'
     | 'activeGitLabReview'
+    | 'activeCodebaseReview'
     | 'activeReview'
     | 'linkedGitLabMR'
     | 'pr'
@@ -63,6 +65,7 @@ export type ChecksPanelActiveContentModel = Pick<
     | 'resolveCommentsWithAIDisabledReason'
   > &
   Pick<ChecksPanelReviewDataState, 'getGitLabProjectRef' | 'handleLoadCheckDetails'> &
+  ChecksPanelCodebaseCommentsState &
   Pick<
     ChecksPanelCommentMutationState,
     | 'handleAddPRComment'

@@ -40,7 +40,8 @@ const HOSTED_PROVIDERS: readonly HostedReviewProvider[] = [
   'gitlab',
   'bitbucket',
   'azure-devops',
-  'gitea'
+  'gitea',
+  'codebase'
 ]
 
 // The host's prefill decides provider, base and blockers; the branch's commits seed the text.

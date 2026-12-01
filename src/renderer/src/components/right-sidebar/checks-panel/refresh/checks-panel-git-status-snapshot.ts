@@ -2,18 +2,18 @@ import type {
   GitStatusEntry,
   GitUpstreamStatus
 } from '../../../../../../shared/git/status/git-status-types'
-import type { GitPushTarget } from '../../../../../../shared/worktree/types'
+import type { GitPushTarget, Worktree } from '../../../../../../shared/worktree/types'
+import {
+  HOSTED_REVIEW_LINK_KEYS,
+  type HostedReviewLinkKey
+} from '../../../../../../shared/worktree/hosted-review/hosted-review-links'
 
 export type ChecksPanelGitStatusContextInput = {
   repoId: string | null | undefined
   worktreeId: string | null | undefined
   worktreePath: string | null | undefined
   branch: string
-  linkedGitHubPR?: number | null
-  linkedGitLabMR?: number | null
-  linkedBitbucketPR?: number | null
-  linkedAzureDevOpsPR?: number | null
-  linkedGiteaPR?: number | null
+  reviewLinks?: Partial<Pick<Worktree, HostedReviewLinkKey>> | null
   runtimeEnvironmentId: string | null
   repoConnectionId: string | null
   pushTarget: GitPushTarget | null | undefined
@@ -82,11 +82,7 @@ export function buildChecksPanelGitStatusContextKey(
     worktreePath: input.worktreePath ?? '',
     branch: input.branch,
     // Link/unlink must stale pending PR refreshes even when repo and branch stay unchanged.
-    linkedGitHubPR: input.linkedGitHubPR ?? null,
-    linkedGitLabMR: input.linkedGitLabMR ?? null,
-    linkedBitbucketPR: input.linkedBitbucketPR ?? null,
-    linkedAzureDevOpsPR: input.linkedAzureDevOpsPR ?? null,
-    linkedGiteaPR: input.linkedGiteaPR ?? null,
+    reviewLinks: HOSTED_REVIEW_LINK_KEYS.map((key) => input.reviewLinks?.[key] ?? null),
     runtimeEnvironmentId: input.runtimeEnvironmentId ?? '',
     repoConnectionId: input.repoConnectionId ?? '',
     localExecutionScope: input.localExecutionScope ?? null,

@@ -40,6 +40,7 @@ const HOSTED_REVIEW_PROVIDER = [
   'bitbucket',
   'azure-devops',
   'gitea',
+  'codebase',
   'unsupported'
 ] as const
 

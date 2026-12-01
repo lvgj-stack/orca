@@ -10,10 +10,11 @@ import type { PRInfo } from '../../../../../../shared/github/pull-requests/pull-
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelComposerState } from '../review-actions/use-checks-panel-composer-state'
+import { fetchCodebaseCheckRunDetailsForChecks } from './codebase-review-client'
 
 type ChecksPanelReviewDataInput = Pick<
   ChecksPanelContextState,
-  'activeGitLabReview' | 'pr' | 'prCacheKey' | 'prNumber'
+  'activeGitLabReview' | 'activeCodebaseReview' | 'pr' | 'prCacheKey' | 'prNumber'
 > &
   Pick<
     ChecksPanelControllerState,
@@ -33,6 +34,7 @@ type ChecksPanelReviewDataInput = Pick<
 export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   const {
     activeGitLabReview,
+    activeCodebaseReview,
     branch,
     fetchPRCheckDetails,
     fetchPRComments,
@@ -127,6 +129,13 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
       if (!repo) {
         return Promise.resolve(null)
       }
+      if (activeCodebaseReview) {
+        return fetchCodebaseCheckRunDetailsForChecks({
+          repo,
+          worktree: activeWorktree,
+          checkRunId: check.checkRunId
+        })
+      }
       if (check.gitlabJobId) {
         return loadGitLabJobLogDetails({
           repoPath: repo.path,
@@ -148,13 +157,21 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
         { repoId: repo.id, repoOwnerExecutionHostId: getRepoExecutionHostId(repo) }
       )
     },
-    [fetchPRCheckDetails, pr?.prRepo, repo, activeWorktree, gitLabProjectRefRef]
+    [
+      fetchPRCheckDetails,
+      pr?.prRepo,
+      repo,
+      activeWorktree,
+      gitLabProjectRefRef,
+      activeCodebaseReview
+    ]
   )
 
   // GitHub comments reset only when the read below would read something else; each such change
-  // reruns that read, so a reset never outlives it. GitLab comments belong to the checks timer.
-  const commentsReadIdentity = activeGitLabReview
-    ? 'gitlab'
+  // reruns that read, so a reset never outlives it. GitLab and Codebase comments belong to the checks timer.
+  const hostedDetailsReview = activeGitLabReview ?? activeCodebaseReview
+  const commentsReadIdentity = hostedDetailsReview
+    ? hostedDetailsReview.provider
     : JSON.stringify([
         repo ? getRepoExecutionHostId(repo) : null,
         checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
@@ -162,7 +179,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   const [readCommentsIdentity, setReadCommentsIdentity] = useState(commentsReadIdentity)
   if (readCommentsIdentity !== commentsReadIdentity) {
     setReadCommentsIdentity(commentsReadIdentity)
-    if (!activeGitLabReview) {
+    if (!hostedDetailsReview) {
       setComments(undefined)
       setCommentsLoading(false)
     }
@@ -172,7 +189,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   const getGitLabProjectRef = useCallback(() => gitLabProjectRefRef.current, [gitLabProjectRefRef])
 
   useEffect(() => {
-    if (activeGitLabReview) {
+    if (hostedDetailsReview) {
       return
     }
     if (!repo || !prNumber) {
@@ -214,7 +231,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
       cancelled = true
     }
   }, [
-    activeGitLabReview,
+    hostedDetailsReview,
     repo,
     prNumber,
     pr?.headSha,
@@ -229,7 +246,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
   ])
 
   useEffect(() => {
-    if (activeGitLabReview || !repo || !prNumber || !isPanelVisible) {
+    if (hostedDetailsReview || !repo || !prNumber || !isPanelVisible) {
       return undefined
     }
     return window.api.gh.onWorkItemMutated((payload) => {
@@ -240,7 +257,7 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
       }
       void fetchComments({ force: true, userRefresh: true })
     })
-  }, [activeGitLabReview, fetchComments, isPanelVisible, prNumber, repo])
+  }, [hostedDetailsReview, fetchComments, isPanelVisible, prNumber, repo])
   return { fetchComments, handleLoadCheckDetails, getGitLabProjectRef }
 }
 
