@@ -1,4 +1,3 @@
-import { getOptionalNullableNumberFlag, getOptionalNumberFlag } from '../arguments/flags'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { getOptionalWorktreeLinkFlagValue } from './worktree-link-flag-value'
 import { getOptionalGitLabLinkFlag } from './worktree-gitlab-link'
@@ -16,26 +15,25 @@ export function getReviewTargetLinkFlags(
   flags: Map<string, string | boolean>,
   options: { nullable?: boolean } = {}
 ): ReviewTargetLinks {
-  const getFlag = options.nullable ? getOptionalNullableNumberFlag : getOptionalNumberFlag
-  const value = getOptionalWorktreeLinkFlagValue(flags, 'pr', {
+  // Why: `--issue ""` (e.g. an empty shell variable) has always been a no-op; keep it one.
+  const linkedIssue =
+    flags.get('issue') === ''
+      ? undefined
+      : getOptionalGitHubNumberFlag(flags, 'issue', {
+          allowNull: options.nullable,
+          createHint: 'a positive issue number'
+        })
+  const linkedPR = getOptionalGitHubNumberFlag(flags, 'pr', {
     allowNull: options.nullable,
     createHint: 'a positive pull request number'
   })
-  const linkedPR = value == null ? value : Number(value)
-  if (
-    typeof value === 'string' &&
-    typeof linkedPR === 'number' &&
-    (!/^\d+$/.test(value.trim()) || !Number.isSafeInteger(linkedPR) || linkedPR <= 0)
-  ) {
-    throw new RuntimeClientError('invalid_argument', 'Pass a positive safe integer for --pr.')
-  }
   const linkedGitLabIssue = getOptionalGitLabLinkFlag(flags, 'issue', {
     allowNull: options.nullable
   })
   const linkedGitLabMR = getOptionalGitLabLinkFlag(flags, 'mr', { allowNull: options.nullable })
   const linkedCodebaseMR = getOptionalCodebaseMergeRequestFlag(flags, options.nullable === true)
   return {
-    linkedIssue: getFlag(flags, 'issue'),
+    linkedIssue,
     ...(linkedPR === undefined ? {} : { linkedPR }),
     ...(linkedGitLabIssue === undefined ? {} : { linkedGitLabIssue }),
     ...(linkedGitLabMR === undefined ? {} : { linkedGitLabMR }),
@@ -65,6 +63,22 @@ function getOptionalCodebaseMergeRequestFlag(
       'invalid_argument',
       'Pass a positive Codebase merge request number or URL for --codebase-mr.'
     )
+  }
+  return number
+}
+
+function getOptionalGitHubNumberFlag(
+  flags: Map<string, string | boolean>,
+  name: string,
+  options: { allowNull?: boolean; createHint: string }
+): number | null | undefined {
+  const value = getOptionalWorktreeLinkFlagValue(flags, name, options)
+  if (value == null) {
+    return value
+  }
+  const number = Number(value)
+  if (!/^\d+$/.test(value.trim()) || !Number.isSafeInteger(number) || number <= 0) {
+    throw new RuntimeClientError('invalid_argument', `Pass a positive safe integer for --${name}.`)
   }
   return number
 }
