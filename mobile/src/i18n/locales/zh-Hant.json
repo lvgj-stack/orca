@@ -1666,7 +1666,9 @@
       "notePlaceholder": "寫備註",
       "workspaceName": "工作區名稱",
       "branchChoiceNeedsNewerOrca": "選擇分支需要更新的版本。",
-      "noProjectsYet": "尚無專案"
+      "noProjectsYet": "尚無專案",
+      "newChildWorkspace": "新增子工作區",
+      "childOf": "位於 {{parent}} 下"
     },
     "newWorktreeModal": {
       "remoteRepository": "遠端存放庫"
@@ -2684,7 +2686,8 @@
       "handOffToBot": "給機器人",
       "sleep": "休眠",
       "unpin": "取消固定",
-      "rename": "重新命名"
+      "rename": "重新命名",
+      "newChildWorkspace": "新增子工作區"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "檢查：未通過",

@@ -1720,7 +1720,9 @@
       "newWorkspace": "Novo espaço de trabalho",
       "create": "Criar",
       "branchChoiceNeedsNewerOrca": "Escolher um branch requer uma versão mais recente.",
-      "noProjectsYet": "Ainda não há projetos"
+      "noProjectsYet": "Ainda não há projetos",
+      "newChildWorkspace": "Novo espaço de trabalho filho",
+      "childOf": "Dentro de {{parent}}"
     },
     "newWorktreeModal": {
       "remoteRepository": "Repositório remoto"
@@ -2757,7 +2759,8 @@
       "status": "Status",
       "handOff": "Transferir",
       "handOffToAgent": "Para um agente",
-      "handOffToBot": "Para um bot"
+      "handOffToBot": "Para um bot",
+      "newChildWorkspace": "Novo espaço de trabalho filho"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "Verificações: com falha",

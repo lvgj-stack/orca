@@ -19,6 +19,7 @@ import { WorkspaceStatusSheet } from './workspace-actions/workspace-status-sheet
 import { WorkspaceDeleteConfirmSheet } from './workspace-actions/workspace-delete-confirm-sheet'
 import { useWorkspaceRowMenuActions } from './workspace-actions/use-workspace-row-menu-actions'
 import { useWorkspaceHandToBot } from './workspace-actions/use-workspace-hand-to-bot'
+import { newChildWorkspaceLaunch } from './workspace-actions/new-child-workspace-launch'
 import { useBottomDrawerFollowUp } from '../components/bottom-drawer/use-bottom-drawer-follow-up'
 import type { HostScreenController } from './use-host-screen-controller'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -59,6 +60,7 @@ export function HostScreenOverlays({ controller }: { controller: HostScreenContr
     state
   } = controller
   const actionTarget = state.actionTarget
+  const newWorktreeParent = state.newWorktreeParent
   const repoLookById = useRepoLookById(controller.sectionsResult.repoById)
   // Tied to the menu's row, so a menu closed elsewhere never reopens on the rename sheet.
   const [renameTarget, setRenameTarget] = useState<Worktree | null>(null)
@@ -91,6 +93,8 @@ export function HostScreenOverlays({ controller }: { controller: HostScreenContr
     server: actionServer,
     onRename: setRenameTarget,
     onMoveToStatus: setStatusTarget,
+    onNewChildWorkspace: (row) =>
+      menuFollowUp.closeThen(() => actions.openNewChildWorktreeModal(row)),
     onHandToBot: handToBot.open,
     onChooseHandOff: setHandOffChoices
   })
@@ -253,6 +257,14 @@ export function HostScreenOverlays({ controller }: { controller: HostScreenContr
         existingWorktrees={state.worktrees}
         // Use the platform opener: React Native Linking.openURL resolves without opening anything inside the shell’s WebView.
         openExternalUrl={openExternalLink}
+        {...(newWorktreeParent
+          ? {
+              childLaunch: newChildWorkspaceLaunch(
+                newWorktreeParent,
+                controller.sectionsResult.repoById.get(newWorktreeParent.repoId)
+              )
+            }
+          : {})}
         onCreated={(worktreeId, worktreeName, warning, executionHost) => {
           void catalog.fetchWorktrees({ allowDuringModal: true })
           actions.navigateFromHostList(

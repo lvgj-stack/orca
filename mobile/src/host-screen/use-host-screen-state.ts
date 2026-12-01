@@ -71,8 +71,16 @@ export function useHostScreenState(
   const [actionTarget, setActionTarget] = useState<Worktree | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<Worktree | null>(null)
   const [confirmRemoveHost, setConfirmRemoveHost] = useState(false)
-  const [showNewWorktree, setShowNewWorktree] = useState(false)
-  const setNewWorktreeVisible = useCallback((visible: boolean) => setShowNewWorktree(visible), [])
+  const [newWorktree, setNewWorktree] = useState<{ visible: boolean; parent: Worktree | null }>({
+    visible: false,
+    parent: null
+  })
+  const setNewWorktreeVisible = useCallback(
+    (visible: boolean, parent: Worktree | null = null) =>
+      // Closing keeps the parent, so the closing sheet's title doesn't change under it.
+      setNewWorktree((current) => (visible ? { visible, parent } : { ...current, visible })),
+    []
+  )
   const [sleptIds, setSleptIds] = useState<Set<string>>(new Set())
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(new Set())
   const [showPinnedInGroups, setShowPinnedInGroups] = useState(false)
@@ -129,7 +137,8 @@ export function useHostScreenState(
     setSleptIds,
     setWorktrees,
     setWorktreesLoaded,
-    showNewWorktree,
+    showNewWorktree: newWorktree.visible,
+    newWorktreeParent: newWorktree.parent,
     showWorkspaceOptions,
     showAddProject,
     showPinnedInGroups,

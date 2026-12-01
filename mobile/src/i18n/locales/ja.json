@@ -1666,7 +1666,9 @@
       "notePlaceholder": "メモを書く",
       "workspaceName": "ワークスペース名",
       "branchChoiceNeedsNewerOrca": "ブランチを選ぶには新しいバージョンが必要です。",
-      "noProjectsYet": "まだプロジェクトがありません"
+      "noProjectsYet": "まだプロジェクトがありません",
+      "newChildWorkspace": "子ワークスペースを新規作成",
+      "childOf": "{{parent}} の下"
     },
     "newWorktreeModal": {
       "remoteRepository": "リモートリポジトリ"
@@ -2678,7 +2680,8 @@
       "status": "状態",
       "handOff": "引き継ぐ",
       "handOffToAgent": "Agent に引き継ぐ",
-      "handOffToBot": "ボットに引き継ぐ"
+      "handOffToBot": "ボットに引き継ぐ",
+      "newChildWorkspace": "子ワークスペースを新規作成"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "チェック：失敗",

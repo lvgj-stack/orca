@@ -1770,7 +1770,9 @@
       "newWorkspace": "Новое рабочее пространство",
       "create": "Создать",
       "branchChoiceNeedsNewerOrca": "Для выбора ветки нужна более новая версия.",
-      "noProjectsYet": "Проектов пока нет"
+      "noProjectsYet": "Проектов пока нет",
+      "newChildWorkspace": "Новое дочернее рабочее пространство",
+      "childOf": "Внутри {{parent}}"
     },
     "newWorktreeModal": {
       "remoteRepository": "Удалённый репозиторий"
@@ -2810,7 +2812,8 @@
       "status": "Статус",
       "handOff": "Передать",
       "handOffToAgent": "Агенту",
-      "handOffToBot": "Боту"
+      "handOffToBot": "Боту",
+      "newChildWorkspace": "Новое дочернее рабочее пространство"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "Проверки: не пройдены",

@@ -6,6 +6,7 @@ import {
   Edit3,
   Eye,
   EyeOff,
+  GitBranchPlus,
   Moon,
   Pin,
   PinOff,
@@ -26,6 +27,7 @@ import { getWorkspaceStatus } from '../../../../src/shared/workspace/status/work
 import { translateWorkspaceStatusLabel } from '../../worktree/workspace-list/workspace-status-label'
 import type { HostScreenController } from '../use-host-screen-controller'
 import { useWorkspaceNotificationMutes } from './use-workspace-notification-mutes'
+import { canCreateChildWorkspace } from './new-child-workspace-launch'
 
 // worktree.set resolves git worktrees only, so these refuse a folder workspace's id.
 const GIT_WORKTREE_ONLY_ACTIONS = new Set(['rename', 'toggleRead', 'togglePin', 'moveToStatus'])
@@ -38,12 +40,22 @@ export function useWorkspaceRowMenuActions(args: {
   server: ReturnType<typeof useWorkspaceServer>
   onRename: (row: Worktree) => void
   onMoveToStatus: (row: Worktree) => void
+  onNewChildWorkspace: (row: Worktree) => void
   /** Absent while this computer's Bots are off or unread. */
   onHandToBot: ((row: Worktree) => void) | null
   /** Both hand-offs are offered: the one Hand off row asks which. */
   onChooseHandOff: (choices: ActionSheetAction[]) => void
 }): ActionSheetAction[] {
-  const { controller, row, server, onRename, onMoveToStatus, onHandToBot, onChooseHandOff } = args
+  const {
+    controller,
+    row,
+    server,
+    onRename,
+    onMoveToStatus,
+    onNewChildWorkspace,
+    onHandToBot,
+    onChooseHandOff
+  } = args
   const { actions, client, connState, hostCapabilities, hostId, state } = controller
   const colors = useMobileColors()
   const t = useMobileTranslation()
@@ -173,6 +185,20 @@ export function useWorkspaceRowMenuActions(args: {
               setMuted(row.worktreeId, !muted)
               close()
             }
+          }
+        ]
+      : []),
+    ...(canCreateChildWorkspace(row, server.server ? [] : state.desktopRepos)
+      ? [
+          {
+            id: 'newChildWorkspace',
+            group: 'change',
+            label: t('hostScreen.hostScreenOverlays.newChildWorkspace', 'New child workspace'),
+            icon: GitBranchPlus,
+            navigates: true,
+            // A server's projects are listed through the desktop; unreachable, the form has none.
+            disabled: serverUnreachable,
+            onPress: () => onNewChildWorkspace(row)
           }
         ]
       : []),

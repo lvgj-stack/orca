@@ -1670,7 +1670,9 @@
       "newWorkspace": "Yeni çalışma alanı",
       "create": "Oluştur",
       "branchChoiceNeedsNewerOrca": "Dal seçmek daha yeni bir sürüm gerektirir.",
-      "noProjectsYet": "Henüz proje yok"
+      "noProjectsYet": "Henüz proje yok",
+      "newChildWorkspace": "Yeni alt çalışma alanı",
+      "childOf": "{{parent}} altında"
     },
     "newWorktreeModal": {
       "remoteRepository": "Uzak repository"
@@ -2674,7 +2676,8 @@
       "status": "Durum",
       "handOff": "Devret",
       "handOffToAgent": "Bir ajana",
-      "handOffToBot": "Bir bota"
+      "handOffToBot": "Bir bota",
+      "newChildWorkspace": "Yeni alt çalışma alanı"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "Kontroller: Başarısız",

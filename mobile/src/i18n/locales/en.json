@@ -1005,7 +1005,8 @@
       "status": "Status",
       "handOff": "Hand off",
       "handOffToAgent": "To an agent",
-      "handOffToBot": "To a bot"
+      "handOffToBot": "To a bot",
+      "newChildWorkspace": "New child workspace"
     },
     "workspaceRenameSheet": {
       "title": "Rename Workspace",
@@ -1570,7 +1571,9 @@
       "newWorkspace": "New workspace",
       "create": "Create",
       "branchChoiceNeedsNewerOrca": "Choosing a branch needs a newer version.",
-      "noProjectsYet": "No projects yet"
+      "noProjectsYet": "No projects yet",
+      "newChildWorkspace": "New child workspace",
+      "childOf": "Under {{parent}}"
     },
     "newWorktreeModal": {
       "remoteRepository": "Remote repository"

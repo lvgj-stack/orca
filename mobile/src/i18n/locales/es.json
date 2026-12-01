@@ -1720,7 +1720,9 @@
       "notePlaceholder": "Escribe una nota",
       "workspaceName": "Nombre del espacio de trabajo",
       "branchChoiceNeedsNewerOrca": "Elegir una rama requiere una versión más reciente.",
-      "noProjectsYet": "Aún no hay proyectos"
+      "noProjectsYet": "Aún no hay proyectos",
+      "newChildWorkspace": "Nuevo espacio de trabajo hijo",
+      "childOf": "Dentro de {{parent}}"
     },
     "newWorktreeModal": {
       "remoteRepository": "Repositorio remoto"
@@ -2757,7 +2759,8 @@
       "status": "Estado",
       "handOff": "Delegar",
       "handOffToAgent": "A un agente",
-      "handOffToBot": "A un bot"
+      "handOffToBot": "A un bot",
+      "newChildWorkspace": "Nuevo espacio de trabajo hijo"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "Checks: fallidos",

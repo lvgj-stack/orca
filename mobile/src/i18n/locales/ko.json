@@ -1668,7 +1668,9 @@
       "notePlaceholder": "메모 쓰기",
       "workspaceName": "워크스페이스 이름",
       "branchChoiceNeedsNewerOrca": "브랜치를 선택하려면 더 최신 버전이 필요합니다.",
-      "noProjectsYet": "아직 프로젝트가 없습니다"
+      "noProjectsYet": "아직 프로젝트가 없습니다",
+      "newChildWorkspace": "새 하위 워크스페이스",
+      "childOf": "{{parent}} 아래"
     },
     "newWorktreeModal": {
       "remoteRepository": "원격 저장소"
@@ -2697,7 +2699,8 @@
       "status": "상태",
       "handOff": "넘기기",
       "handOffToAgent": "에이전트에게",
-      "handOffToBot": "봇에게"
+      "handOffToBot": "봇에게",
+      "newChildWorkspace": "새 하위 워크스페이스"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "체크: 실패",

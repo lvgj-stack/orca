@@ -85,6 +85,8 @@ export function useNewWorkspaceCreateSubmit(args: {
     executionHostId: ExecutionHostId
     parent: WorktreeCreateParent
   }
+  /** Opened from a workspace's menu: created as that workspace's child. */
+  childParent?: WorktreeCreateParent
 }): {
   creating: boolean
   setupTrustPrompt: SheetSetupTrustPrompt | null
@@ -236,7 +238,7 @@ export function useNewWorkspaceCreateSubmit(args: {
             branchIntentSupported: args.getBranchIntentSupport(
               selection.kind === 'branch' && selection.reuse ? 'open-existing-v2' : 'create-new'
             ),
-            parent: folder?.parent
+            parent: folder?.parent ?? args.childParent
           })
         : await createBlankWorkspace({
             client,
@@ -249,7 +251,7 @@ export function useNewWorkspaceCreateSubmit(args: {
             approvedSetupHash: setupApproval?.approvedSetupHash,
             worktreeCreateIdempotency: args.getWorktreeCreateCutoverSupport(),
             agentLaunchSupported: args.getAgentLaunchSupport(),
-            parent: folder?.parent
+            parent: folder?.parent ?? args.childParent
           })
       if ('error' in result) {
         // Refused on a resend after a lost reply: the first send may have created it.

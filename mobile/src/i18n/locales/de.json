@@ -1670,7 +1670,9 @@
       "notePlaceholder": "Notiz schreiben",
       "workspaceName": "Name des Arbeitsbereichs",
       "branchChoiceNeedsNewerOrca": "Die Auswahl eines Branches erfordert eine neuere Version.",
-      "noProjectsYet": "Noch keine Projekte"
+      "noProjectsYet": "Noch keine Projekte",
+      "newChildWorkspace": "Neuer untergeordneter Arbeitsbereich",
+      "childOf": "Unter {{parent}}"
     },
     "newWorktreeModal": {
       "remoteRepository": "Entferntes Repository"
@@ -2688,7 +2690,8 @@
       "status": "Status",
       "handOff": "Übergeben",
       "handOffToAgent": "An einen Agenten",
-      "handOffToBot": "An einen Bot"
+      "handOffToBot": "An einen Bot",
+      "newChildWorkspace": "Neuer untergeordneter Arbeitsbereich"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "Checks: fehlgeschlagen",

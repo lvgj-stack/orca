@@ -22,6 +22,7 @@ import { durableDraftRowKey } from '../../../drafts/durable-draft-rows'
 import { useDurableDraftField } from '../../../drafts/durable-draft-fields'
 import { BottomDrawerModalHost } from '../../../components/bottom-drawer/bottom-drawer-modal-host'
 import {
+  childLaunchCreateParent,
   getMobileWorkspaceRepoBadgeColor,
   type MobileWorkspaceRepo,
   type NewWorktreeModalProps
@@ -74,8 +75,10 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     openExternalUrl,
     onCreated,
     onClose,
-    folderLaunch
+    folderLaunch,
+    childLaunch
   } = props
+  const launchRepo = folderLaunch ?? childLaunch
   const {
     repos,
     allRepos,
@@ -91,19 +94,15 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     serverClients,
     hostId,
     visible,
-    ...(folderLaunch
-      ? {
-          initialRepo: { id: folderLaunch.repoId, executionHostId: folderLaunch.executionHostId }
-        }
-      : {})
+    ...(launchRepo ? { initialRepo: launchRepo } : {})
   })
   const navigation = useNewWorktreeDrawerNavigation(visible)
-  // A folder's form adds to that folder's repos only, so it offers no new project.
+  // A folder's or child's form stays on its parent's host and repos, so it offers no new project.
   const addProject = useNewWorkspaceAddProject({
-    visible: visible && !folderLaunch,
+    visible: visible && !launchRepo,
     client: desktopClient,
     hostId,
-    hostCapabilities: folderLaunch ? undefined : props.hostCapabilities,
+    hostCapabilities: launchRepo ? undefined : props.hostCapabilities,
     serverClients,
     hostLabelById,
     // An added project is picked as a picker pick is, dropping a source from another repo.
@@ -236,7 +235,8 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
             }
           }
         }
-      : {})
+      : {}),
+    ...(childLaunch ? { childParent: childLaunchCreateParent(childLaunch) } : {})
   })
 
   const groupCreate = useGroupWorkspaceCreate({
@@ -328,6 +328,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         hasRepos={repos.length > 0 || groupPick.options.length > 0}
         // A failed project read doesn't hide groups that can still be picked.
         loadError={groupPick.options.length > 0 ? null : loadError}
+        parentName={childLaunch?.parentName ?? null}
         onRetryLoad={retryLoad}
         addFlow={isAddProjectView(navigation.formContentView) ? addProject.flow : null}
         onAddProject={addProject.available ? (way) => addProject.open(way, 'form') : null}

@@ -30,7 +30,7 @@ export function useNewWorkspaceRepositories(args: {
   hostId?: string
   visible: boolean
   /** Picked once it is listed, in place of the last visited repo. */
-  initialRepo?: { id: string; executionHostId: ExecutionHostId }
+  initialRepo?: { repoId: string; executionHostId: ExecutionHostId; parentWorktreeId?: string }
 }): {
   repos: MobileWorkspaceRepo[]
   allRepos: MobileWorkspaceRepo[]
@@ -87,8 +87,10 @@ export function useNewWorkspaceRepositories(args: {
       ? [...listed, admitted]
       : listed
   }, [admitted, desktopRepos, serverClients, serverRepos])
-  const initialRepoId = initialRepo?.id
+  const initialRepoId = initialRepo?.repoId
   const initialRepoHost = initialRepo?.executionHostId
+  // A worktree's child is a git worktree, as on desktop.
+  const gitOnly = initialRepo?.parentWorktreeId !== undefined
   // Opened for one host's folder: every picker offers only that host, whose store holds the folder.
   const repos = useMemo(() => {
     // Hidden projects drop out as on desktop, except the one this form was opened for or just added.
@@ -96,10 +98,12 @@ export function useNewWorkspaceRepositories(args: {
     const eligible = candidates.filter(
       (repo) => repo.id === admittedId || pickerRepos([repo], initialRepoId).length > 0
     )
-    return initialRepoHost
-      ? eligible.filter((repo) => getRepoExecutionHostId(repo) === initialRepoHost)
-      : eligible
-  }, [admittedId, allRepos, initialRepoHost, initialRepoId])
+    return eligible.filter(
+      (repo) =>
+        (!initialRepoHost || getRepoExecutionHostId(repo) === initialRepoHost) &&
+        (!gitOnly || repo.kind !== 'folder')
+    )
+  }, [admittedId, allRepos, gitOnly, initialRepoHost, initialRepoId])
   // Derive the pick so it follows updated listings and disappears when its host stops listing it.
   const selectedRepo = useMemo(
     () => refreshMobileNewWorkspaceDialogSelectedRepo(repos, pickedRepo),

@@ -2,6 +2,8 @@ import type { ExecutionHostId } from '../../../../../src/shared/execution-host/e
 import type { CreatedWorkspaceWarning } from '../../../host-new-worktree-session-route'
 import type { Repo as SharedRepo } from '../../../../../src/shared/repository/repo-types'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
+import { worktreeWorkspaceKey } from '../../../../../src/shared/workspace/identity/workspace-scope'
+import type { WorktreeCreateParent } from '../worktree-create-retry'
 import { resolveRepoBadgeColor } from '../../../../../src/shared/repository/appearance/repo-badge-color'
 
 export type MobileWorkspaceRepo = Pick<SharedRepo, 'id' | 'displayName' | 'path'> &
@@ -30,6 +32,22 @@ export type NewWorktreeFolderLaunch = {
   /** The folder's workspace key, `folder:<id>`. */
   parentWorkspace: string
   submit: NewWorktreeFolderSubmit
+}
+
+/** Opened from a workspace's menu: created as that workspace's child, on the parent's host. */
+export type NewWorktreeChildLaunch = {
+  parentWorktreeId: string
+  parentName: string
+  repoId: string
+  /** The parent's host; lineage never crosses hosts, so every picker offers only this one. */
+  executionHostId: ExecutionHostId
+}
+
+export function childLaunchCreateParent(launch: NewWorktreeChildLaunch): WorktreeCreateParent {
+  return {
+    parentWorkspace: worktreeWorkspaceKey(launch.parentWorktreeId),
+    parentWorkspaceOrigin: 'manual'
+  }
 }
 
 /** A folder's create, kept from admission until its outcome is known. */
@@ -67,6 +85,7 @@ export type NewWorktreeModalProps = {
   ) => void
   onClose: () => void
   folderLaunch?: NewWorktreeFolderLaunch
+  childLaunch?: NewWorktreeChildLaunch
 }
 
 export type SetupRunPolicy = 'ask' | 'run-by-default' | 'skip-by-default'

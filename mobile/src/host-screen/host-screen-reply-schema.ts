@@ -63,7 +63,8 @@ export const hostRepoCatalogRepos = salvagingArray(
     badgeColor: salvagedOptional('badgeColor', z.string()),
     repoIcon: salvagedOptional('repoIcon', mobileRepoIconSchema),
     connectionId: salvagedOptional('connectionId', z.string().nullable()),
-    executionHostId: salvagedOptional('executionHostId', z.string().nullable())
+    executionHostId: salvagedOptional('executionHostId', z.string().nullable()),
+    kind: salvagedOptional('kind', z.enum(['git', 'folder']))
   })
 )
 

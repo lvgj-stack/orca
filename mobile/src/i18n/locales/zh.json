@@ -1666,7 +1666,9 @@
       "newWorkspace": "新建工作区",
       "create": "创建",
       "branchChoiceNeedsNewerOrca": "选择分支需要更新的版本。",
-      "noProjectsYet": "还没有项目"
+      "noProjectsYet": "还没有项目",
+      "newChildWorkspace": "新建子工作区",
+      "childOf": "位于 {{parent}} 下"
     },
     "newWorktreeModal": {
       "remoteRepository": "远程仓库"
@@ -2687,7 +2689,8 @@
       "status": "状态",
       "handOff": "移交",
       "handOffToAgent": "给智能体",
-      "handOffToBot": "给 bot"
+      "handOffToBot": "给 bot",
+      "newChildWorkspace": "新建子工作区"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "检查项：未通过",

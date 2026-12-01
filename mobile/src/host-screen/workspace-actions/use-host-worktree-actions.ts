@@ -89,6 +89,10 @@ export function useHostWorktreeActions(args: {
     () => setNewWorktreeVisible(true),
     [setNewWorktreeVisible]
   )
+  const openNewChildWorktreeModal = useCallback(
+    (parent: Worktree) => setNewWorktreeVisible(true, parent),
+    [setNewWorktreeVisible]
+  )
   const closeNewWorktreeModal = useCallback(
     () => setNewWorktreeVisible(false),
     [setNewWorktreeVisible]
@@ -318,6 +322,7 @@ export function useHostWorktreeActions(args: {
     navigateFromHostList,
     openFloatingWorkspace,
     openNewWorktreeModal,
+    openNewChildWorktreeModal,
     closeNewWorktreeModal,
     openWorktreeSession,
     putWorktreeToSleep,

@@ -44,6 +44,8 @@ export function NewWorktreeFormSheet(props: {
   hasRepos: boolean
   loadError: string | null
   onRetryLoad: () => void
+  /** Set when the workspace is created as this workspace's child. */
+  parentName: string | null
   /** Add project, shown in this drawer in place of the form (one drawer, never a sheet over it). */
   addFlow: AddProjectFlow<undefined> | null
   /** Set when this computer takes new projects from the phone: the empty state offers the ways. */
@@ -112,7 +114,9 @@ function NewWorktreeFormContent(props: Parameters<typeof NewWorktreeFormSheet>[0
   const t = useMobileTranslation()
   const gated = props.sshGate.requiresConnection
   // One name with the + that opens it; the project row says whether it makes a worktree.
-  const title = t('components.newWorktreeFormSheet.newWorkspace', 'New workspace')
+  const title = props.parentName
+    ? t('components.newWorktreeFormSheet.newChildWorkspace', 'New child workspace')
+    : t('components.newWorktreeFormSheet.newWorkspace', 'New workspace')
   const agentLabel = gated
     ? t('components.newWorktreeFormSheet.connectTargetFirst', 'Connect target first')
     : props.selectedAgent.label
@@ -121,6 +125,13 @@ function NewWorktreeFormContent(props: Parameters<typeof NewWorktreeFormSheet>[0
       <View style={styles.header}>
         <SheetHeader
           title={title}
+          {...(props.parentName
+            ? {
+                subtitle: t('components.newWorktreeFormSheet.childOf', 'Under {{parent}}', {
+                  parent: props.parentName
+                })
+              }
+            : {})}
           leading={{
             label: t('common.cancel', 'Cancel'),
             onPress: props.onClose,
