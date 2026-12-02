@@ -78,7 +78,8 @@ async function readTodoPage(
 ): Promise<MeegoTodoPage> {
   const result = await callMeegoTool('list_todo', {
     action,
-    ...(action === 'done' ? {} : { todo_scope: 'all' }),
+    // 'all' also returns leftover node to-dos on finished work items; only live ones are pending.
+    ...(action === 'done' ? {} : { todo_scope: 'in_progress' }),
     page_num: pageNum
   })
   const payload = result.json ?? parseMarkdownTable(result.text)
