@@ -3,17 +3,17 @@ import type {
   MeegoResult,
   MeegoSignInChallenge,
   MeegoSignInResult,
-  MeegoTodoAction,
+  MeegoTaskView,
   MeegoTodoPage,
   MeegoWorkItemDetail,
   MeegoWorkItemRef
 } from '../../../../shared/meego/meego-types'
+import { meegoTaskViewQuery } from '../../../../shared/meego/meego-types'
 import { MEEGO_TASKS_RUNTIME_CAPABILITY } from '../../../../shared/work-items/task-source-runtime-capabilities'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '../rpc/compatibility/runtime-capability-proof'
-import { rowLessSourceTarget, type RowLessSource } from '../hosts/selection/default-creation-host'
 
 const SETTINGS_TIMEOUT_MS = 15_000
 const NETWORK_TIMEOUT_MS = 45_000
@@ -47,18 +47,16 @@ function failure<T>(error: unknown): MeegoResult<T> {
   return { ok: false, error: error instanceof Error ? error.message : String(error) }
 }
 
-export async function meegoStatus(source: RowLessSource): Promise<MeegoConnectionStatus> {
-  const target = rowLessSourceTarget(source)
+export async function meegoStatus(target: RuntimeClientTarget): Promise<MeegoConnectionStatus> {
   return target.kind === 'environment'
     ? callHost(target, 'status', undefined, SETTINGS_TIMEOUT_MS)
     : window.api.meego.status()
 }
 
 export async function meegoStartSignIn(
-  source: RowLessSource,
+  target: RuntimeClientTarget,
   host: string | null
 ): Promise<MeegoResult<MeegoSignInChallenge>> {
-  const target = rowLessSourceTarget(source)
   try {
     return target.kind === 'environment'
       ? await callHost(target, 'startSignIn', { host }, NETWORK_TIMEOUT_MS)
@@ -69,10 +67,9 @@ export async function meegoStartSignIn(
 }
 
 export async function meegoPollSignIn(
-  source: RowLessSource,
+  target: RuntimeClientTarget,
   attemptId: string
 ): Promise<MeegoSignInResult> {
-  const target = rowLessSourceTarget(source)
   try {
     return target.kind === 'environment'
       ? await callHost(target, 'pollSignIn', { attemptId }, NETWORK_TIMEOUT_MS)
@@ -82,8 +79,10 @@ export async function meegoPollSignIn(
   }
 }
 
-export async function meegoCancelSignIn(source: RowLessSource, attemptId: string): Promise<void> {
-  const target = rowLessSourceTarget(source)
+export async function meegoCancelSignIn(
+  target: RuntimeClientTarget,
+  attemptId: string
+): Promise<void> {
   await (
     target.kind === 'environment'
       ? callHost(target, 'cancelSignIn', { attemptId }, SETTINGS_TIMEOUT_MS)
@@ -91,8 +90,7 @@ export async function meegoCancelSignIn(source: RowLessSource, attemptId: string
   ).catch(() => {})
 }
 
-export async function meegoDisconnect(source: RowLessSource): Promise<void> {
-  const target = rowLessSourceTarget(source)
+export async function meegoDisconnect(target: RuntimeClientTarget): Promise<void> {
   if (target.kind === 'environment') {
     await callHost(target, 'disconnect', undefined, SETTINGS_TIMEOUT_MS)
     return
@@ -101,25 +99,24 @@ export async function meegoDisconnect(source: RowLessSource): Promise<void> {
 }
 
 export async function meegoListTodo(
-  source: RowLessSource,
-  action: MeegoTodoAction,
+  target: RuntimeClientTarget,
+  view: MeegoTaskView,
   page: number
 ): Promise<MeegoResult<MeegoTodoPage>> {
-  const target = rowLessSourceTarget(source)
+  const args = { ...meegoTaskViewQuery(view), page }
   try {
     return target.kind === 'environment'
-      ? await callHost(target, 'listTodo', { action, page }, NETWORK_TIMEOUT_MS)
-      : await window.api.meego.listTodo({ action, page })
+      ? await callHost(target, 'listTodo', args, NETWORK_TIMEOUT_MS)
+      : await window.api.meego.listTodo(args)
   } catch (error) {
     return failure(error)
   }
 }
 
 export async function meegoWorkItem(
-  source: RowLessSource,
+  target: RuntimeClientTarget,
   ref: MeegoWorkItemRef
 ): Promise<MeegoResult<MeegoWorkItemDetail>> {
-  const target = rowLessSourceTarget(source)
   try {
     return target.kind === 'environment'
       ? await callHost(target, 'workItem', ref, NETWORK_TIMEOUT_MS)
@@ -130,11 +127,10 @@ export async function meegoWorkItem(
 }
 
 export async function meegoAddComment(
-  source: RowLessSource,
+  target: RuntimeClientTarget,
   ref: MeegoWorkItemRef,
   content: string
 ): Promise<MeegoResult<void>> {
-  const target = rowLessSourceTarget(source)
   try {
     return target.kind === 'environment'
       ? await callHost(target, 'addComment', { ...ref, content }, NETWORK_TIMEOUT_MS)

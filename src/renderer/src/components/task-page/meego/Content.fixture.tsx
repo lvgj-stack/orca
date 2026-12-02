@@ -8,9 +8,13 @@ import { TaskPageMeegoContent } from './Content'
 import { useMeegoTaskViewStore } from './meego-task-view-store'
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-const model: Pick<TaskPageComposerActionsModel, 'openModal' | 'hideTaskSource'> = {
+const model: Pick<
+  TaskPageComposerActionsModel,
+  'openModal' | 'hideTaskSource' | 'accountBackedTaskSourceHostId'
+> = {
   openModal: () => {},
-  hideTaskSource: () => {}
+  hideTaskSource: () => {},
+  accountBackedTaskSourceHostId: 'local'
 }
 
 function content(): React.JSX.Element {

@@ -23348,7 +23348,6 @@
           "notConnected": "未连接",
           "connect": "连接",
           "disconnect": "断开 Meego",
-          "remoteHint": "在浏览器中登录。登录信息保存在所选的远程运行时上。",
           "localHint": "在浏览器中登录。支持 project.feishu.cn、meegle.com 和私有部署的 Meego。"
         }
       },
@@ -23764,7 +23763,9 @@
         "viewOverdue": "已逾期",
         "viewThisWeek": "本周",
         "viewDone": "已办",
-        "sourceLabel": "Meego"
+        "sourceLabel": "Meego",
+        "viewStories": "待处理需求",
+        "viewBugs": "待处理缺陷"
       }
     }
   },

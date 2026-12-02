@@ -1,13 +1,13 @@
 import { create } from 'zustand'
-import type { MeegoTodoAction, MeegoWorkItem } from '../../../../../shared/meego/meego-types'
+import type { MeegoTaskView, MeegoWorkItem } from '../../../../../shared/meego/meego-types'
 
 // Shared by the header (views, refresh) and the list body, which render in separate subtrees.
 type MeegoTaskViewState = {
-  action: MeegoTodoAction
+  action: MeegoTaskView
   refreshNonce: number
   loading: boolean
   selected: MeegoWorkItem | null
-  setAction: (action: MeegoTodoAction) => void
+  setAction: (action: MeegoTaskView) => void
   refresh: () => void
   setLoading: (loading: boolean) => void
   select: (item: MeegoWorkItem | null) => void

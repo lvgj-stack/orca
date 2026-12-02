@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { Copy, ExternalLink, LoaderCircle } from 'lucide-react'
 import {
   MEEGO_DEFAULT_HOST,
@@ -21,14 +21,16 @@ import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
-import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { useEnvironmentRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
+import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import {
   meegoCancelSignIn,
   meegoPollSignIn,
   meegoStartSignIn
 } from '@/runtime/meego/runtime-meego-client'
-import { useMeegoConnectionStore } from '@/lib/work-items/meego/meego-connection-store'
+import { setMeegoConnectionStatus } from '@/lib/work-items/meego/meego-connection-store'
 
 /** Device-code polls must not outpace the server's interval (RFC 8628 §3.5). */
 const POLL_INTERVAL_MS = 5_000
@@ -36,12 +38,20 @@ const CUSTOM_HOST = 'custom'
 
 type Phase = 'idle' | 'starting' | 'waiting'
 
+/** Sign-in pages need the user's browser session, so they always open in the system browser. */
+function openSignInPage(url: string): void {
+  openAppHttpLink(url, { destination: 'system' })
+}
+
 export function MeegoConnectDialog({
+  target,
   open,
   onOpenChange,
   initialHost,
   onConnected
 }: {
+  /** The runtime that stores the sign-in and serves Meego reads. */
+  target: RuntimeClientTarget
   open: boolean
   onOpenChange: (open: boolean) => void
   initialHost?: string | null
@@ -61,15 +71,14 @@ export function MeegoConnectDialog({
   const [copied, setCopied] = useState(false)
   const attemptRef = useRef<string | null>(null)
 
+  const contextKey = useEnvironmentRuntimeContextKey(runtimeTargetEnvironmentId(target))
   const host = preset === CUSTOM_HOST ? normalizeMeegoHost(customHost) : preset
-  const source = (): ReturnType<typeof defaultScopeSource> =>
-    defaultScopeSource(useAppStore.getState().settings)
 
   const reset = (): void => {
     const attemptId = attemptRef.current
     attemptRef.current = null
     if (attemptId) {
-      void meegoCancelSignIn(source(), attemptId)
+      void meegoCancelSignIn(target, attemptId)
     }
     setPhase('idle')
     setChallenge(null)
@@ -91,7 +100,7 @@ export function MeegoConnectDialog({
     }
     setError(null)
     setPhase('starting')
-    const result = await meegoStartSignIn(source(), host)
+    const result = await meegoStartSignIn(target, host)
     if (!mountedRef.current) {
       return
     }
@@ -103,8 +112,29 @@ export function MeegoConnectDialog({
     attemptRef.current = result.data.attemptId
     setChallenge(result.data)
     setPhase('waiting')
-    window.api.shell.openUrl(result.data.verificationUrl)
+    openSignInPage(result.data.verificationUrl)
   }
+
+  const finishSignIn = useEffectEvent((result: Awaited<ReturnType<typeof meegoPollSignIn>>) => {
+    attemptRef.current = null
+    setPhase('idle')
+    setChallenge(null)
+    if (result.status === 'connected') {
+      setMeegoConnectionStatus(target, contextKey, result.connection)
+      onConnected?.()
+      onOpenChange(false)
+      return
+    }
+    setError(
+      result.status === 'expired'
+        ? t('components.settings.meego.connect.expired', 'The sign-in code expired. Start again.')
+        : result.status === 'denied'
+          ? t('components.settings.meego.connect.denied', 'Access was declined in Meego.')
+          : result.status === 'error'
+            ? result.message
+            : null
+    )
+  })
 
   const attemptId = challenge?.attemptId ?? null
   useEffect(() => {
@@ -114,7 +144,7 @@ export function MeegoConnectDialog({
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | null = null
     const poll = async (): Promise<void> => {
-      const result = await meegoPollSignIn(source(), attemptId)
+      const result = await meegoPollSignIn(target, attemptId)
       if (cancelled || attemptRef.current !== attemptId) {
         return
       }
@@ -122,22 +152,7 @@ export function MeegoConnectDialog({
         timer = setTimeout(() => void poll(), POLL_INTERVAL_MS)
         return
       }
-      attemptRef.current = null
-      setPhase('idle')
-      setChallenge(null)
-      if (result.status === 'connected') {
-        useMeegoConnectionStore.getState().setStatus(result.connection)
-        onConnected?.()
-        onOpenChange(false)
-        return
-      }
-      setError(
-        result.status === 'expired'
-          ? t('components.settings.meego.connect.expired', 'The sign-in code expired. Start again.')
-          : result.status === 'denied'
-            ? t('components.settings.meego.connect.denied', 'Access was declined in Meego.')
-            : result.message
-      )
+      finishSignIn(result)
     }
     timer = setTimeout(() => void poll(), POLL_INTERVAL_MS)
     return () => {
@@ -146,8 +161,7 @@ export function MeegoConnectDialog({
         clearTimeout(timer)
       }
     }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- one poll loop per sign-in attempt.
-  }, [attemptId, phase])
+  }, [attemptId, phase, target])
 
   const copyCode = (): void => {
     if (!challenge) {
@@ -208,7 +222,7 @@ export function MeegoConnectDialog({
               variant="link"
               size="inlineText"
               className="w-fit"
-              onClick={() => window.api.shell.openUrl(challenge.verificationUrl)}
+              onClick={() => openSignInPage(challenge.verificationUrl)}
             >
               <ExternalLink className="size-3" />
               {t('components.settings.meego.connect.reopen', 'Open the sign-in page again')}

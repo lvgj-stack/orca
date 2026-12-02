@@ -1,9 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import {
-  buildMeegoWorkItemUrl,
-  normalizeMeegoHost,
-  parseMeegoWorkItemUrl
-} from '../../shared/meego/meego-links'
+import { normalizeMeegoHost } from '../../shared/meego/meego-links'
 import type {
   MeegoConnectionStatus,
   MeegoResult,
@@ -11,7 +7,7 @@ import type {
   MeegoSignInResult,
   MeegoTodoAction,
   MeegoTodoPage,
-  MeegoWorkItem,
+  MeegoTypeFilter,
   MeegoWorkItemDetail,
   MeegoWorkItemRef
 } from '../../shared/meego/meego-types'
@@ -23,6 +19,7 @@ import {
   saveMeegoCredential
 } from './meego-credential-store'
 import { callMeegoTool, MeegoAuthExpiredError } from './meego-mcp-client'
+import { readMeegoTodo } from './meego-todo-list'
 import {
   pollMeegoDeviceToken,
   startMeegoDeviceSignIn,
@@ -34,13 +31,9 @@ import {
   mapMeegoComments,
   mapMeegoDescription,
   mapMeegoOwners,
-  mapMeegoWorkItem,
-  mapMeegoWorkItems,
-  parseMarkdownTable
+  mapMeegoWorkItem
 } from './meego-work-item-mapping'
 
-/** list_todo answers 50 rows per page. */
-const TODO_PAGE_SIZE = 50
 const MAX_PENDING_SIGN_INS = 4
 /** Renderer timers drift; a poll this early still counts as on time. */
 const POLL_JITTER_MS = 1000
@@ -145,82 +138,12 @@ async function withAuthReset<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-// Work item links need the space's simple_name; list_todo only returns the project_key.
-const simpleNames = new Map<string, Promise<string | null>>()
-
-function resolveSimpleName(host: string, projectKey: string): Promise<string | null> {
-  const cacheKey = `${host}\n${projectKey}`
-  let pending = simpleNames.get(cacheKey)
-  if (!pending) {
-    pending = callMeegoTool('search_project_info', { project_key: projectKey })
-      .then((result) => findSimpleName(result.json, projectKey))
-      .catch(() => null)
-    // A failed lookup is retried on the next list read.
-    void pending.then((name) => {
-      if (!name) {
-        simpleNames.delete(cacheKey)
-      }
-    })
-    simpleNames.set(cacheKey, pending)
-  }
-  return pending
-}
-
-function findSimpleName(payload: unknown, projectKey: string): string | null {
-  const projects = isRow(payload) && Array.isArray(payload.projects) ? payload.projects : []
-  for (const project of projects) {
-    if (
-      isRow(project) &&
-      project.project_key === projectKey &&
-      typeof project.simple_name === 'string' &&
-      project.simple_name
-    ) {
-      return project.simple_name
-    }
-  }
-  return null
-}
-
-/** Rebuilds links that had to fall back to the project_key, which Meego URLs do not accept. */
-async function withSpaceUrls(host: string, items: MeegoWorkItem[]): Promise<MeegoWorkItem[]> {
-  const keys = new Set(
-    items.flatMap((item) =>
-      item.projectKey && parseMeegoWorkItemUrl(item.url)?.space === item.projectKey
-        ? [item.projectKey]
-        : []
-    )
-  )
-  const names = new Map(
-    await Promise.all(
-      [...keys].map(async (key) => [key, await resolveSimpleName(host, key)] as const)
-    )
-  )
-  return items.map((item) => {
-    const name = item.projectKey ? names.get(item.projectKey) : null
-    return name && item.workItemTypeKey
-      ? { ...item, url: buildMeegoWorkItemUrl(host, name, item.workItemTypeKey, item.id) }
-      : item
-  })
-}
-
-export function listMeegoTodo(action: MeegoTodoAction, page: number): Promise<MeegoTodoPage> {
-  return withAuthReset(async () => {
-    const host = await connectedHost()
-    const pageNum = Math.max(1, Math.floor(page))
-    const result = await callMeegoTool('list_todo', {
-      action,
-      ...(action === 'done' ? {} : { todo_scope: 'all' }),
-      page_num: pageNum
-    })
-    const payload = result.json ?? parseMarkdownTable(result.text)
-    const rawCount = findRows(payload).length
-    const total = isRow(payload) && typeof payload.total === 'number' ? payload.total : null
-    return {
-      items: await withSpaceUrls(host, mapMeegoWorkItems(payload, host)),
-      page: pageNum,
-      hasMore: total !== null ? total > pageNum * TODO_PAGE_SIZE : rawCount >= TODO_PAGE_SIZE
-    }
-  })
+export function listMeegoTodo(
+  action: MeegoTodoAction,
+  page: number,
+  workItemType: MeegoTypeFilter | null = null
+): Promise<MeegoTodoPage> {
+  return withAuthReset(async () => readMeegoTodo(await connectedHost(), action, page, workItemType))
 }
 
 export function getMeegoWorkItem(ref: MeegoWorkItemRef): Promise<MeegoWorkItemDetail> {

@@ -34,6 +34,23 @@ export type MeegoSignInResult =
 export const MEEGO_TODO_ACTIONS = ['todo', 'overdue', 'this_week', 'done'] as const
 export type MeegoTodoAction = (typeof MEEGO_TODO_ACTIONS)[number]
 
+/** Meego's system work item types: story (需求) and issue (缺陷). */
+export const MEEGO_TYPE_FILTERS = ['story', 'issue'] as const
+export type MeegoTypeFilter = (typeof MEEGO_TYPE_FILTERS)[number]
+
+/** Tasks page views: to-do lists, plus the to-do list narrowed to one work item type. */
+export const MEEGO_TASK_VIEWS = ['todo', 'story', 'issue', 'overdue', 'this_week', 'done'] as const
+export type MeegoTaskView = (typeof MEEGO_TASK_VIEWS)[number]
+
+export function meegoTaskViewQuery(view: MeegoTaskView): {
+  action: MeegoTodoAction
+  workItemType: MeegoTypeFilter | null
+} {
+  return view === 'story' || view === 'issue'
+    ? { action: 'todo', workItemType: view }
+    : { action: view, workItemType: null }
+}
+
 export type MeegoWorkItem = {
   /** Numeric work item id, kept as a string to avoid precision loss. */
   id: string

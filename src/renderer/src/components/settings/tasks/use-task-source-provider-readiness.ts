@@ -14,7 +14,10 @@ import {
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
-import { useMeegoConnection } from '@/lib/work-items/meego/meego-connection-store'
+import {
+  LOCAL_MEEGO_TARGET,
+  useMeegoConnection
+} from '@/lib/work-items/meego/meego-connection-store'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TaskProviderReadiness } from './task-source-setup-state'
 
@@ -41,7 +44,7 @@ export function useTaskSourceProviderReadiness(
     getProviderRuntimeContextKey(settings)
   )
   const activeSkillRuntime = useActiveProjectSkillRuntime()
-  const meego = useMeegoConnection()
+  const meego = useMeegoConnection(LOCAL_MEEGO_TARGET)
   const meegoChecking = !meego.checked
   const meegoConnected = meego.checked && meego.status.connected
 

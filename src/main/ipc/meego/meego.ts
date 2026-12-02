@@ -35,7 +35,9 @@ export function registerMeegoHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   ipc.handle('meego:disconnect', () => disconnectMeego())
   ipc.handle('meego:listTodo', (_event, args: unknown) => {
     const params = MeegoListTodoParams.parse(args)
-    return meegoResult(() => listMeegoTodo(params.action, params.page ?? 1))
+    return meegoResult(() =>
+      listMeegoTodo(params.action, params.page ?? 1, params.workItemType ?? null)
+    )
   })
   ipc.handle('meego:workItem', (_event, args: unknown) => {
     const params = MeegoWorkItemParams.parse(args)

@@ -58,7 +58,9 @@ export const MEEGO_METHODS = [
     params: MeegoListTodoParams,
     handler: async (params) => {
       const meego = await client()
-      return meego.meegoResult(() => meego.listMeegoTodo(params.action, params.page ?? 1))
+      return meego.meegoResult(() =>
+        meego.listMeegoTodo(params.action, params.page ?? 1, params.workItemType ?? null)
+      )
     }
   }),
   defineMethod({

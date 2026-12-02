@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MeegoConnectDialog } from '@/components/integrations/task-trackers/meego-connect-dialog'
 import { Button } from '@/components/ui/button'
+import { LOCAL_MEEGO_TARGET } from '@/lib/work-items/meego/meego-connection-store'
 import { TaskSourceShowInTasksStep } from './TaskSourceShowInTasksStep'
 import { TaskSourceStepRow } from './TaskSourceStepRow'
 import { useTranslate } from '@/i18n/use-translate'
@@ -44,7 +45,11 @@ export function MeegoSetupSteps(
           onToggleVisible={props.onToggleVisible}
         />
       </ol>
-      <MeegoConnectDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <MeegoConnectDialog
+        target={LOCAL_MEEGO_TARGET}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+      />
     </>
   )
 }

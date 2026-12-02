@@ -1,12 +1,16 @@
 import { useTranslate } from '@/i18n/use-translate'
-import type { MeegoTodoAction } from '../../../../../shared/meego/meego-types'
+import type { MeegoTaskView } from '../../../../../shared/meego/meego-types'
 
-export function useMeegoTodoActionLabel(): (action: MeegoTodoAction) => string {
+export function useMeegoTaskViewLabel(): (action: MeegoTaskView) => string {
   const t = useTranslate()
   return (action) => {
     switch (action) {
       case 'todo':
         return t('components.taskPage.meego.viewTodo', 'To do')
+      case 'story':
+        return t('components.taskPage.meego.viewStories', 'Pending stories')
+      case 'issue':
+        return t('components.taskPage.meego.viewBugs', 'Pending bugs')
       case 'overdue':
         return t('components.taskPage.meego.viewOverdue', 'Overdue')
       case 'this_week':

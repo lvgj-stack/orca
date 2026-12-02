@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { ArrowRight, ExternalLink, LoaderCircle } from 'lucide-react'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
 import type { MeegoWorkItem } from '../../../../../shared/meego/meego-types'
@@ -9,27 +9,25 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import { useAppStore } from '@/store/index'
-import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
 import { meegoListTodo } from '@/runtime/meego/runtime-meego-client'
-import {
-  useMeegoConnection,
-  useMeegoConnectionStore
-} from '@/lib/work-items/meego/meego-connection-store'
+import { meegoTargetKey, useMeegoConnection } from '@/lib/work-items/meego/meego-connection-store'
 import { formatRelativeTime } from '../task-page-source-context'
 import { useMeegoTaskViewStore } from './meego-task-view-store'
-import { useMeegoTodoActionLabel } from './meego-todo-action-label'
+import { useMeegoTaskViewLabel } from './meego-task-view-label'
 import { MeegoWorkItemPanel } from './MeegoWorkItemPanel'
+import { useMeegoTaskPageTarget } from './use-meego-task-page-target'
 import { openMeegoWorkItemComposer } from './meego-work-item-composer'
 
 type ListState = {
+  /** The query this result answers; a different key means the list is still loading. */
+  queryKey: string
   items: MeegoWorkItem[]
   page: number
   hasMore: boolean
   error: string | null
 }
 
-const EMPTY_LIST: ListState = { items: [], page: 0, hasMore: false, error: null }
+const EMPTY_LIST: ListState = { queryKey: '', items: [], page: 0, hasMore: false, error: null }
 
 function workItemMeta(item: MeegoWorkItem): string {
   return [item.projectName ?? item.projectKey, item.workItemTypeName ?? item.workItemTypeKey]
@@ -122,21 +120,28 @@ function MeegoWorkItemRow({
 export function TaskPageMeegoContent({
   model
 }: {
-  model: Pick<TaskPageComposerActionsModel, 'openModal' | 'hideTaskSource'>
+  model: Pick<
+    TaskPageComposerActionsModel,
+    'openModal' | 'hideTaskSource' | 'accountBackedTaskSourceHostId'
+  >
 }): React.JSX.Element {
   const t = useTranslate()
-  const { checked, status } = useMeegoConnection()
+  const target = useMeegoTaskPageTarget(model.accountBackedTaskSourceHostId)
+  const { checked, status, refresh } = useMeegoConnection(target)
   const action = useMeegoTaskViewStore((s) => s.action)
   const refreshNonce = useMeegoTaskViewStore((s) => s.refreshNonce)
   const selected = useMeegoTaskViewStore((s) => s.selected)
-  const actionLabel = useMeegoTodoActionLabel()
-  const [list, setList] = useState<ListState>(EMPTY_LIST)
+  const actionLabel = useMeegoTaskViewLabel()
+  const [loadedList, setList] = useState<ListState>(EMPTY_LIST)
   const [loadingMore, setLoadingMore] = useState(false)
   const [connectOpen, setConnectOpen] = useState(false)
   const loadGenerationRef = useRef(0)
   const connected = checked && status.connected
+  const queryKey = JSON.stringify([meegoTargetKey(target), status.host, action, refreshNonce])
+  const list = connected && loadedList.queryKey === queryKey ? loadedList : EMPTY_LIST
 
   const load = async (page: number): Promise<void> => {
+    const requestKey = queryKey
     const generation = page === 1 ? ++loadGenerationRef.current : loadGenerationRef.current
     const view = useMeegoTaskViewStore.getState()
     if (page === 1) {
@@ -144,11 +149,7 @@ export function TaskPageMeegoContent({
     } else {
       setLoadingMore(true)
     }
-    const result = await meegoListTodo(
-      defaultScopeSource(useAppStore.getState().settings),
-      view.action,
-      page
-    )
+    const result = await meegoListTodo(target, view.action, page)
     if (generation !== loadGenerationRef.current) {
       return
     }
@@ -156,15 +157,20 @@ export function TaskPageMeegoContent({
     setLoadingMore(false)
     if (!result.ok) {
       if (result.authExpired) {
-        void useMeegoConnectionStore.getState().refresh()
+        void refresh()
       }
-      setList((current) => ({ ...current, error: result.error }))
+      setList((current) => ({
+        ...(current.queryKey === requestKey ? current : EMPTY_LIST),
+        queryKey: requestKey,
+        error: result.error
+      }))
       return
     }
     setList((current) => {
-      const previous = page === 1 ? [] : current.items
+      const previous = page === 1 || current.queryKey !== requestKey ? [] : current.items
       const seen = new Set(previous.map((item) => item.id))
       return {
+        queryKey: requestKey,
         items: [...previous, ...result.data.items.filter((item) => !seen.has(item.id))],
         page,
         hasMore: result.data.hasMore,
@@ -173,14 +179,14 @@ export function TaskPageMeegoContent({
     })
   }
 
-  useEffect(() => {
-    if (!connected) {
-      setList(EMPTY_LIST)
-      return
-    }
-    setList(EMPTY_LIST)
+  const loadFirstPage = useEffectEvent(() => {
     void load(1)
-  }, [connected, status.host, action, refreshNonce])
+  })
+  useEffect(() => {
+    if (connected) {
+      loadFirstPage()
+    }
+  }, [connected, queryKey])
 
   const startWorkspace = (item: MeegoWorkItem): void => {
     openMeegoWorkItemComposer(item, model.openModal)
@@ -215,7 +221,7 @@ export function TaskPageMeegoContent({
             {t('components.taskPage.meego.hide', 'Hide Meego')}
           </Button>
         </div>
-        <MeegoConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
+        <MeegoConnectDialog target={target} open={connectOpen} onOpenChange={setConnectOpen} />
       </div>
     )
   }
@@ -287,6 +293,7 @@ export function TaskPageMeegoContent({
       </div>
       {selected ? (
         <MeegoWorkItemPanel
+          target={target}
           key={selected.id}
           item={selected}
           onClose={() => useMeegoTaskViewStore.getState().select(null)}

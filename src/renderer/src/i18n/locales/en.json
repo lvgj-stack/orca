@@ -24704,7 +24704,6 @@
           "notConnected": "Not connected",
           "connect": "Connect",
           "disconnect": "Disconnect Meego",
-          "remoteHint": "Sign in with your browser. The sign-in is stored on the selected remote runtime.",
           "localHint": "Sign in with your browser. Works with project.feishu.cn, meegle.com and self-hosted Meego."
         }
       },
@@ -25120,7 +25119,9 @@
         "viewOverdue": "Overdue",
         "viewThisWeek": "This week",
         "viewDone": "Done",
-        "sourceLabel": "Meego"
+        "sourceLabel": "Meego",
+        "viewStories": "Pending stories",
+        "viewBugs": "Pending bugs"
       }
     }
   },

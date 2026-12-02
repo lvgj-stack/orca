@@ -6,20 +6,17 @@ import { Textarea } from '@/components/ui/textarea'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import { useAppStore } from '@/store/index'
-import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
 import { meegoAddComment, meegoWorkItem } from '@/runtime/meego/runtime-meego-client'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { formatRelativeTime } from '../task-page-source-context'
 
-function scope(): ReturnType<typeof defaultScopeSource> {
-  return defaultScopeSource(useAppStore.getState().settings)
-}
-
 export function MeegoWorkItemPanel({
+  target,
   item,
   onClose,
   onStart
 }: {
+  target: RuntimeClientTarget
   item: MeegoWorkItem
   onClose: () => void
   onStart: (item: MeegoWorkItem) => void
@@ -36,18 +33,15 @@ export function MeegoWorkItemPanel({
     ? { projectKey: item.projectKey, workItemId: item.id, workItemTypeKey: item.workItemTypeKey }
     : null
 
+  const projectKey = item.projectKey
+  const workItemId = item.id
+  const workItemTypeKey = item.workItemTypeKey
   useEffect(() => {
-    if (!ref) {
-      setError(
-        t(
-          'components.taskPage.meego.missingProject',
-          'Meego did not say which space this item belongs to.'
-        )
-      )
+    if (!projectKey) {
       return
     }
     let cancelled = false
-    void meegoWorkItem(scope(), ref).then((result) => {
+    void meegoWorkItem(target, { projectKey, workItemId, workItemTypeKey }).then((result) => {
       if (cancelled) {
         return
       }
@@ -61,8 +55,7 @@ export function MeegoWorkItemPanel({
     return () => {
       cancelled = true
     }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the panel is keyed by item id.
-  }, [reloadNonce])
+  }, [projectKey, workItemId, workItemTypeKey, reloadNonce, target])
 
   const postComment = async (): Promise<void> => {
     if (!ref || !comment.trim()) {
@@ -70,7 +63,7 @@ export function MeegoWorkItemPanel({
     }
     setPosting(true)
     setPostError(null)
-    const result = await meegoAddComment(scope(), ref, comment)
+    const result = await meegoAddComment(target, ref, comment)
     if (!mountedRef.current) {
       return
     }
@@ -83,6 +76,14 @@ export function MeegoWorkItemPanel({
     setReloadNonce((n) => n + 1)
   }
 
+  const shownError =
+    error ??
+    (ref
+      ? null
+      : t(
+          'components.taskPage.meego.missingProject',
+          'Meego did not say which space this item belongs to.'
+        ))
   const shown = detail ?? item
   const state = shown.currentNode ?? shown.status
   return (
@@ -121,9 +122,9 @@ export function MeegoWorkItemPanel({
         </Button>
       </div>
       <div className="min-h-0 flex-1 space-y-4 overflow-auto px-4 py-3 scrollbar-sleek">
-        {error ? (
+        {shownError ? (
           <p role="alert" className="text-xs text-destructive">
-            {error}
+            {shownError}
           </p>
         ) : !detail ? (
           <div className="flex justify-center py-8">

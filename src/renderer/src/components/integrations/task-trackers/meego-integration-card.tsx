@@ -4,12 +4,12 @@ import { MeegoIcon } from '@/components/icons/MeegoIcon'
 import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
-import { hasRemoteProviderRuntime } from '@/runtime/hosts/observations/provider-runtime-context'
-import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
 import { meegoDisconnect } from '@/runtime/meego/runtime-meego-client'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
-import { useMeegoConnection } from '@/lib/work-items/meego/meego-connection-store'
+import {
+  LOCAL_MEEGO_TARGET,
+  useMeegoConnection
+} from '@/lib/work-items/meego/meego-connection-store'
 import {
   IntegrationCardDetails,
   IntegrationCardShell
@@ -18,23 +18,22 @@ import { useIntegrationSubordinateRowClass } from '../presentation/integration-c
 import { MeegoConnectDialog } from './meego-connect-dialog'
 import { MEEGO_INTEGRATION_SECTION_ID } from './task-provider-integration-section-ids'
 
+// This computer's sign-in, like Codebase: the Tasks page routes by its own host picker.
 export function MeegoIntegrationCard(): React.JSX.Element {
   const t = useTranslate()
-  const settings = useAppStore((s) => s.settings)
   const mountedRef = useMountedRef()
   const subordinateRowClass = useIntegrationSubordinateRowClass('flex items-center gap-3')
-  const { status, checked, checking, readError, refresh } = useMeegoConnection()
+  const { status, checked, checking, readError, refresh } = useMeegoConnection(LOCAL_MEEGO_TARGET)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [disconnecting, setDisconnecting] = useState(false)
   const [disconnectError, setDisconnectError] = useState<string | null>(null)
   const connected = checked && status.connected
-  const remote = hasRemoteProviderRuntime(settings)
 
   const handleDisconnect = async (): Promise<void> => {
     setDisconnecting(true)
     setDisconnectError(null)
     try {
-      await meegoDisconnect(defaultScopeSource(settings))
+      await meegoDisconnect(LOCAL_MEEGO_TARGET)
     } catch (error) {
       if (mountedRef.current) {
         setDisconnectError(
@@ -103,15 +102,10 @@ export function MeegoIntegrationCard(): React.JSX.Element {
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {remote
-                ? t(
-                    'components.settings.meego.card.remoteHint',
-                    'Sign in with your browser. The sign-in is stored on the selected remote runtime.'
-                  )
-                : t(
-                    'components.settings.meego.card.localHint',
-                    'Sign in with your browser. Works with project.feishu.cn, meegle.com and self-hosted Meego.'
-                  )}
+              {t(
+                'components.settings.meego.card.localHint',
+                'Sign in with your browser. Works with project.feishu.cn, meegle.com and self-hosted Meego.'
+              )}
             </p>
           )}
           {status.error ? <p className="text-xs text-destructive">{status.error}</p> : null}
@@ -124,6 +118,7 @@ export function MeegoIntegrationCard(): React.JSX.Element {
         </IntegrationCardDetails>
       ) : null}
       <MeegoConnectDialog
+        target={LOCAL_MEEGO_TARGET}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         initialHost={status.host}

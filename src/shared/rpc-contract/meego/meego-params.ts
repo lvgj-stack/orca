@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { MEEGO_TODO_ACTIONS } from '../../meego/meego-types'
+import { MEEGO_TODO_ACTIONS, MEEGO_TYPE_FILTERS } from '../../meego/meego-types'
 
 const ProjectKey = () => z.string().trim().min(1).max(256)
 const WorkItemId = () => z.string().regex(/^\d{1,20}$/)
@@ -16,7 +16,8 @@ export const MeegoSignInAttemptParams = lazyZodSchema(() =>
 export const MeegoListTodoParams = lazyZodSchema(() =>
   z.object({
     action: z.enum(MEEGO_TODO_ACTIONS),
-    page: z.number().int().min(1).max(1_000).optional()
+    page: z.number().int().min(1).max(1_000).optional(),
+    workItemType: z.enum(MEEGO_TYPE_FILTERS).nullable().optional()
   })
 )
 

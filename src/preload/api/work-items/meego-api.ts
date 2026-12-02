@@ -5,6 +5,7 @@ import type {
   MeegoSignInResult,
   MeegoTodoAction,
   MeegoTodoPage,
+  MeegoTypeFilter,
   MeegoWorkItemDetail,
   MeegoWorkItemRef
 } from '../../../shared/meego/meego-types'
@@ -18,6 +19,7 @@ export type MeegoApi = {
   listTodo: (args: {
     action: MeegoTodoAction
     page?: number
+    workItemType?: MeegoTypeFilter | null
   }) => Promise<MeegoResult<MeegoTodoPage>>
   workItem: (args: MeegoWorkItemRef) => Promise<MeegoResult<MeegoWorkItemDetail>>
   addComment: (args: MeegoWorkItemRef & { content: string }) => Promise<MeegoResult<void>>

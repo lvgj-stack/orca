@@ -5,7 +5,7 @@ import { installFixtureMeegoApi } from './meego-fixture-api'
 function dialog(): React.JSX.Element {
   return (
     <div className="h-[420px] bg-background">
-      <MeegoConnectDialog open onOpenChange={() => {}} />
+      <MeegoConnectDialog target={{ kind: 'local' }} open onOpenChange={() => {}} />
     </div>
   )
 }
