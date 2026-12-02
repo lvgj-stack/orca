@@ -34,6 +34,7 @@ import { bitbucketApi } from './api/hosted-review/bitbucket-bridge'
 import { codebaseApi } from './api/hosted-review/codebase-bridge'
 import { linearApi } from './api/work-items/linear-bridge'
 import { jiraApi } from './api/work-items/jira-bridge'
+import { meegoApi } from './api/work-items/meego-bridge'
 import { starNagApi } from './api/onboarding/star-nag-bridge'
 import { diagnosticsApi } from './api/diagnostics/diagnostics-bridge'
 import { settingsApi } from './api/preferences/settings-bridge'
@@ -146,6 +147,7 @@ const api = {
   codebase: codebaseApi,
   linear: linearApi,
   jira: jiraApi,
+  meego: meegoApi,
   starNag: starNagApi,
   telemetryTrack: telemetryTrackApi,
   telemetrySetOptIn: telemetrySetOptInApi,

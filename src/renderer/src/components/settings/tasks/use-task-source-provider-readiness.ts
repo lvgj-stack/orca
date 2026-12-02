@@ -14,6 +14,7 @@ import {
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
+import { useMeegoConnection } from '@/lib/work-items/meego/meego-connection-store'
 import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
 import type { TaskProviderReadiness } from './task-source-setup-state'
 
@@ -40,6 +41,9 @@ export function useTaskSourceProviderReadiness(
     getProviderRuntimeContextKey(settings)
   )
   const activeSkillRuntime = useActiveProjectSkillRuntime()
+  const meego = useMeegoConnection()
+  const meegoChecking = !meego.checked
+  const meegoConnected = meego.checked && meego.status.connected
 
   const {
     installed: linearSkillInstalled,
@@ -98,6 +102,11 @@ export function useTaskSourceProviderReadiness(
         connected: jiraConnected,
         checking: jiraChecking,
         visible: visible.has('jira')
+      },
+      meego: {
+        connected: meegoConnected,
+        checking: meegoChecking,
+        visible: visible.has('meego')
       }
     }
   }, [
@@ -111,6 +120,8 @@ export function useTaskSourceProviderReadiness(
     linearSkillLoading,
     linearSkillSettled,
     linearSkillUnverifiable,
+    meegoChecking,
+    meegoConnected,
     reviewChecking,
     reviewUnavailable,
     visibleProvidersKey

@@ -30,6 +30,7 @@ export type WorkspaceAttachment = {
     | 'azure-devops'
     | 'gitea'
     | 'codebase'
+    | 'meego'
   type: 'issue' | 'pr' | 'mr'
   number: number
   identifier?: string
@@ -45,7 +46,7 @@ export type WorkspaceAttachment = {
 }
 
 export type WorkspaceLinkedItem = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira'
+  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'meego'
   type: 'issue' | 'pr' | 'mr'
   number: number
   title: string

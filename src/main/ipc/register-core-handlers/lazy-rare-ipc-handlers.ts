@@ -42,6 +42,17 @@ export const CODEBASE_IPC_CHANNELS = [
   'codebase:updateMRTitle'
 ] as const
 
+export const MEEGO_IPC_CHANNELS = [
+  'meego:addComment',
+  'meego:cancelSignIn',
+  'meego:disconnect',
+  'meego:listTodo',
+  'meego:pollSignIn',
+  'meego:startSignIn',
+  'meego:status',
+  'meego:workItem'
+] as const
+
 export const EXPORT_IPC_CHANNELS = ['export:html-to-pdf'] as const
 export const FEEDBACK_IPC_CHANNELS = ['feedback:submit'] as const
 export const LINK_PREVIEW_IPC_CHANNELS = ['linkPreview:get'] as const
@@ -58,6 +69,10 @@ export function registerLazyRareIpcHandlers(store: Store): void {
   registerLazyIpcHandleGroup(CODEBASE_IPC_CHANNELS, async (ipc) => {
     const { registerCodebaseHandlers } = await import('../source-control/codebase')
     registerCodebaseHandlers(store, ipc)
+  })
+  registerLazyIpcHandleGroup(MEEGO_IPC_CHANNELS, async (ipc) => {
+    const { registerMeegoHandlers } = await import('../meego/meego')
+    registerMeegoHandlers(ipc)
   })
   registerLazyIpcHandleGroup(FEEDBACK_IPC_CHANNELS, async (ipc) => {
     const { registerFeedbackHandlers } = await import('../feedback/feedback')

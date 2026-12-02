@@ -42,7 +42,8 @@ const PROVIDER_LABELS: Record<WorkspaceDetailLink['provider'], string> = {
   bitbucket: 'Bitbucket',
   'azure-devops': 'Azure DevOps',
   gitea: 'Gitea',
-  codebase: 'Codebase'
+  codebase: 'Codebase',
+  meego: 'Meego'
 }
 function stateLabels(t: Translate): Record<string, string> {
   return {

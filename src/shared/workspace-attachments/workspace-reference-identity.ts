@@ -1,3 +1,4 @@
+import { isPublicMeegoHost, meegoWorkItemPath, parseMeegoWorkItemUrl } from '../meego/meego-links'
 import { parseJiraIssueUrl, JIRA_ISSUE_KEY_PATTERN } from '../jira/jira-issue-url'
 import { parseLinearIssueInput, parseLinearIssueUrlIntent } from '../linear/links'
 import { getTaskSourceCacheScope } from '../work-items/task-source-context'
@@ -22,6 +23,9 @@ const PUBLIC_REFERENCE_HOSTS = new Set([
 function referenceHostProvider(host: string): WorkspaceAttachment['provider'] | undefined {
   if (host === 'linear.app') {
     return 'linear'
+  }
+  if (isPublicMeegoHost(host)) {
+    return 'meego'
   }
   return PUBLIC_REFERENCE_HOSTS.has(host)
     ? (getPublicForgeProviderForHost(host) ?? undefined)
@@ -100,6 +104,10 @@ function parseReferenceRoute(
       linearOrganizationUrlKey: linear.organizationUrlKey.toLowerCase(),
       url: url.href
     }
+  }
+  const meego = providerHint === 'meego' ? parseMeegoWorkItemUrl(url.href) : null
+  if (meego) {
+    return numberedReference(url, 'meego', 'issue', meegoWorkItemPath(meego), meego.workItemId)
   }
   // Git hosts (and Bitbucket Server /repos/ file views) also serve /browse/KEY-1 paths.
   const jira =
@@ -207,6 +215,7 @@ function externalUrl(item: WorkspaceAttachment): string | undefined {
         ? `${identity.siteUrl.replace(/\/+$/, '')}/browse/${identifier}`
         : undefined
     case 'linear':
+    case 'meego':
       return undefined
   }
 }

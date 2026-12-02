@@ -100,7 +100,10 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     const resume = hydration.ui?.taskResumeState ?? {}
     setGithubProjectHiddenFieldIdsByView(resume.githubProjectHiddenFieldIdsByView ?? {})
 
-    const preferredProviders = normalizeVisibleTaskProviders(settings.visibleTaskProviders)
+    // Meego work items are desktop-only for now.
+    const preferredProviders = normalizeVisibleTaskProviders(settings.visibleTaskProviders).filter(
+      (provider) => provider !== 'meego'
+    )
     const linearIsConnected = hydration.linearConnected
     const availableProviders = filterAvailableTaskProviders(preferredProviders, {
       gitlabInstalled: hydration.glabInstalled,

@@ -24661,13 +24661,60 @@
           "codebaseTitle": "Codebase integration",
           "codebaseDescription": "Codebase merge requests via a personal access token or a token command.",
           "codebaseKeyword": "codebase",
-          "mergeRequestKeyword": "merge request"
+          "mergeRequestKeyword": "merge request",
+          "meegoTitle": "Meego integration",
+          "meegoDescription": "Connect Feishu Project or Meegle to browse work items.",
+          "meegoKeyword": "meego",
+          "meegleKeyword": "meegle",
+          "feishuProjectKeyword": "feishu project"
         }
       },
       "terminalThemes": {
         "serverDescription": "Terminal themes used by {{host}} for phones and headless terminals.",
         "serverLoadFailed": "Couldn't load terminal themes from {{host}}.",
         "retry": "Try again"
+      },
+      "meego": {
+        "connect": {
+          "invalidHost": "Enter a valid Meego domain.",
+          "expired": "The sign-in code expired. Start again.",
+          "denied": "Access was declined in Meego.",
+          "title": "Connect Meego",
+          "description": "Sign in to Feishu Project or Meegle in your browser. Orca then lists your work items in Tasks.",
+          "waiting": "Approve Orca in the browser page that just opened. If it asks for a code, enter:",
+          "copyCode": "Copy code",
+          "copied": "Copied",
+          "copy": "Copy",
+          "polling": "Waiting for approval on {{host}}…",
+          "reopen": "Open the sign-in page again",
+          "siteLabel": "Meego site",
+          "custom": "Self-hosted",
+          "host": "Meego domain",
+          "hostHint": "The domain in your Meego work item links.",
+          "cancel": "Cancel",
+          "restart": "Start over",
+          "signIn": "Sign in with browser",
+          "hostPlaceholder": "project.example.com"
+        },
+        "card": {
+          "disconnectFailed": "Could not disconnect Meego.",
+          "description": "Feishu Project and Meegle work items: browse your to-dos and start workspaces from them.",
+          "connected": "Connected",
+          "unavailable": "Unavailable",
+          "notConnected": "Not connected",
+          "connect": "Connect",
+          "disconnect": "Disconnect Meego",
+          "remoteHint": "Sign in with your browser. The sign-in is stored on the selected remote runtime.",
+          "localHint": "Sign in with your browser. Works with project.feishu.cn, meegle.com and self-hosted Meego."
+        }
+      },
+      "TasksPane": {
+        "connectMeegoTitle": "Connect Meego",
+        "connectMeegoDescription": "Sign in to Feishu Project, Meegle or a self-hosted Meego with your browser.",
+        "manageMeego": "Manage",
+        "addMeego": "Connect Meego",
+        "meegoLabel": "Meego",
+        "meegoDescription": "Connect Feishu Project or Meegle and start workspaces from your work items."
       }
     },
     "agentChildRow": {
@@ -25042,6 +25089,38 @@
         "blockedTooltip": "Codebase reports this merge request is blocked ({{value0}})",
         "checksRunning": "Checks running",
         "checksRunningTooltip": "Codebase is waiting for checks to finish before this MR can merge"
+      }
+    },
+    "taskPage": {
+      "meego": {
+        "openInMeego": "Open in Meego",
+        "start": "Start",
+        "connectTitle": "Connect Meego",
+        "connectBody": "See your Feishu Project or Meegle to-dos here and start a workspace from any of them.",
+        "connect": "Connect Meego",
+        "hide": "Hide Meego",
+        "shownCount": "{{count}} shown",
+        "retry": "Retry",
+        "empty": "Nothing here.",
+        "loadMore": "Load more",
+        "refresh": "Refresh Meego work items",
+        "views": "Meego",
+        "missingProject": "Meego did not say which space this item belongs to.",
+        "details": "Work item details",
+        "closeDetails": "Close details",
+        "startWorkspace": "Start workspace",
+        "owners": "Owners: {{names}}",
+        "description": "Description",
+        "noDescription": "No description.",
+        "comments": "Comments",
+        "noComments": "No comments yet.",
+        "commentPlaceholder": "Add a comment…",
+        "comment": "Comment",
+        "viewTodo": "To do",
+        "viewOverdue": "Overdue",
+        "viewThisWeek": "This week",
+        "viewDone": "Done",
+        "sourceLabel": "Meego"
       }
     }
   },
@@ -27602,6 +27681,9 @@
     "codebase": {
       "needsNewerServer": "Update the remote Orca server to use Codebase merge requests there.",
       "credentialsNeedNewerServer": "Update the remote Orca server to save a Codebase token there."
+    },
+    "meego": {
+      "needsNewerServer": "Update the remote Orca server to use Meego there."
     }
   },
   "native": {

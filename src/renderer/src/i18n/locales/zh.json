@@ -23305,13 +23305,60 @@
           "codebaseTitle": "Codebase 集成",
           "codebaseDescription": "通过个人访问令牌或令牌命令接入 Codebase 合并请求。",
           "codebaseKeyword": "codebase",
-          "mergeRequestKeyword": "合并请求"
+          "mergeRequestKeyword": "合并请求",
+          "meegoTitle": "Meego 集成",
+          "meegoDescription": "连接飞书项目或 Meegle 以浏览工作项。",
+          "meegoKeyword": "meego",
+          "meegleKeyword": "meegle",
+          "feishuProjectKeyword": "飞书项目"
         }
       },
       "terminalThemes": {
         "serverDescription": "{{host}} 用于手机和无头终端的终端主题。",
         "serverLoadFailed": "无法从 {{host}} 加载终端主题。",
         "retry": "重试"
+      },
+      "meego": {
+        "connect": {
+          "invalidHost": "请输入有效的 Meego 域名。",
+          "expired": "登录码已过期，请重新开始。",
+          "denied": "已在 Meego 中拒绝授权。",
+          "title": "连接 Meego",
+          "description": "在浏览器中登录飞书项目或 Meegle，之后 Orca 会在任务中列出你的工作项。",
+          "waiting": "请在刚打开的浏览器页面中授权 Orca。如需输入代码，请输入：",
+          "copyCode": "复制代码",
+          "copied": "已复制",
+          "copy": "复制",
+          "polling": "正在等待 {{host}} 上的授权…",
+          "reopen": "重新打开登录页面",
+          "siteLabel": "Meego 站点",
+          "custom": "私有部署",
+          "host": "Meego 域名",
+          "hostHint": "即 Meego 工作项链接中的域名。",
+          "cancel": "取消",
+          "restart": "重新开始",
+          "signIn": "在浏览器中登录",
+          "hostPlaceholder": "project.example.com"
+        },
+        "card": {
+          "disconnectFailed": "无法断开 Meego。",
+          "description": "飞书项目与 Meegle 工作项：浏览你的待办，并从中创建工作区。",
+          "connected": "已连接",
+          "unavailable": "不可用",
+          "notConnected": "未连接",
+          "connect": "连接",
+          "disconnect": "断开 Meego",
+          "remoteHint": "在浏览器中登录。登录信息保存在所选的远程运行时上。",
+          "localHint": "在浏览器中登录。支持 project.feishu.cn、meegle.com 和私有部署的 Meego。"
+        }
+      },
+      "TasksPane": {
+        "connectMeegoTitle": "连接 Meego",
+        "connectMeegoDescription": "在浏览器中登录飞书项目、Meegle 或私有部署的 Meego。",
+        "manageMeego": "管理",
+        "addMeego": "连接 Meego",
+        "meegoLabel": "Meego",
+        "meegoDescription": "连接飞书项目或 Meegle，并从工作项创建工作区。"
       }
     },
     "agentChildRow": {
@@ -23686,6 +23733,38 @@
         "blockedTooltip": "Codebase 报告此合并请求被阻塞（{{value0}}）",
         "checksRunning": "检查进行中",
         "checksRunningTooltip": "Codebase 正在等待检查完成，之后才能合并此 MR"
+      }
+    },
+    "taskPage": {
+      "meego": {
+        "openInMeego": "在 Meego 中打开",
+        "start": "开始",
+        "connectTitle": "连接 Meego",
+        "connectBody": "在这里查看飞书项目或 Meegle 中的待办，并从任意一项创建工作区。",
+        "connect": "连接 Meego",
+        "hide": "隐藏 Meego",
+        "shownCount": "显示 {{count}} 项",
+        "retry": "重试",
+        "empty": "暂无内容。",
+        "loadMore": "加载更多",
+        "refresh": "刷新 Meego 工作项",
+        "views": "Meego",
+        "missingProject": "Meego 未返回该工作项所属的空间。",
+        "details": "工作项详情",
+        "closeDetails": "关闭详情",
+        "startWorkspace": "创建工作区",
+        "owners": "负责人：{{names}}",
+        "description": "描述",
+        "noDescription": "暂无描述。",
+        "comments": "评论",
+        "noComments": "暂无评论。",
+        "commentPlaceholder": "添加评论…",
+        "comment": "评论",
+        "viewTodo": "待办",
+        "viewOverdue": "已逾期",
+        "viewThisWeek": "本周",
+        "viewDone": "已办",
+        "sourceLabel": "Meego"
       }
     }
   },
@@ -26682,6 +26761,9 @@
     "codebase": {
       "needsNewerServer": "请升级远程 Orca 服务器后再在其上使用 Codebase 合并请求。",
       "credentialsNeedNewerServer": "请升级远程 Orca 服务器后再在其上保存 Codebase 令牌。"
+    },
+    "meego": {
+      "needsNewerServer": "请更新远程 Orca 服务器以在其上使用 Meego。"
     }
   },
   "native": {

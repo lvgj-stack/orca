@@ -700,6 +700,13 @@ import {
   McpServerUpdate,
   McpServersList
 } from './mcp-servers-params'
+import {
+  MeegoAddCommentParams,
+  MeegoListTodoParams,
+  MeegoSignInAttemptParams,
+  MeegoStartSignInParams,
+  MeegoWorkItemParams
+} from './meego/meego-params'
 import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
 import {
   NotificationGetMissedSinceParams,
@@ -2026,6 +2033,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.signIn.wait': McpServerSignInWait,
   'mcpServers.signOut': McpServerTarget,
   'mcpServers.update': McpServerUpdate,
+  'meego.addComment': MeegoAddCommentParams,
+  'meego.cancelSignIn': MeegoSignInAttemptParams,
+  'meego.disconnect': null,
+  'meego.listTodo': MeegoListTodoParams,
+  'meego.pollSignIn': MeegoSignInAttemptParams,
+  'meego.startSignIn': MeegoStartSignInParams,
+  'meego.status': null,
+  'meego.workItem': MeegoWorkItemParams,
   'mobileRelay.hosts.list': null,
   'mobileRelay.hosts.unwatchRows': null,
   'mobileRelay.hosts.worktrees': MobileRelayHostWorktreesParamsSchema,

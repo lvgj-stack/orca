@@ -50,6 +50,10 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     async () => (await import('./source-control/codebase/codebase')).CODEBASE_METHODS
   ),
   prefixRpcMethodGroup(
+    ['meego.'],
+    async () => (await import('./integrations/meego/meego')).MEEGO_METHODS
+  ),
+  prefixRpcMethodGroup(
     ['hostedReview.'],
     async () => (await import('./source-control/reviews/hosted-review')).HOSTED_REVIEW_METHODS
   ),

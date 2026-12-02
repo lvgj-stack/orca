@@ -229,5 +229,7 @@ export function taskListParams(input: TaskListInput, repoKey: string): HostQuery
             query
           }
         : null
+    case 'meego':
+      return null
   }
 }

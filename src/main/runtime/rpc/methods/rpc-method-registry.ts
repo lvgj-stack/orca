@@ -19,6 +19,7 @@ import { EMULATOR_METHODS } from './emulator/emulator'
 import { GITLAB_METHODS } from './source-control/gitlab/gitlab'
 import { BITBUCKET_METHODS } from './source-control/bitbucket/bitbucket'
 import { CODEBASE_METHODS } from './source-control/codebase/codebase'
+import { MEEGO_METHODS } from './integrations/meego/meego'
 import { HOSTED_REVIEW_METHODS } from './source-control/reviews/hosted-review'
 import { LINEAR_METHODS } from './integrations/linear/linear'
 import { LINEAR_AGENT_ACCESS_METHODS } from './integrations/linear/linear-agent-access'
@@ -141,6 +142,7 @@ const SERVICE_RPC_METHODS = [
   ...GITLAB_METHODS,
   ...BITBUCKET_METHODS,
   ...CODEBASE_METHODS,
+  ...MEEGO_METHODS,
   ...HOSTED_REVIEW_METHODS,
   ...LINEAR_METHODS,
   ...LINEAR_AGENT_ACCESS_METHODS,

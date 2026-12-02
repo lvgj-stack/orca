@@ -3,7 +3,8 @@ import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import {
   JIRA_INTEGRATION_SECTION_ID,
-  LINEAR_INTEGRATION_SECTION_ID
+  LINEAR_INTEGRATION_SECTION_ID,
+  MEEGO_INTEGRATION_SECTION_ID
 } from '../../integrations/task-trackers/task-provider-integration-section-ids'
 
 // Provider rows carry these ids so search results can scroll to and highlight them.
@@ -15,7 +16,8 @@ export const INTEGRATION_SETTING_TARGET_IDS = {
   gitea: 'integrations-gitea',
   codebase: 'integrations-codebase',
   jira: JIRA_INTEGRATION_SECTION_ID,
-  linear: LINEAR_INTEGRATION_SECTION_ID
+  linear: LINEAR_INTEGRATION_SECTION_ID,
+  meego: MEEGO_INTEGRATION_SECTION_ID
 } as const
 
 export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
@@ -238,6 +240,26 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword(
         'auto.components.settings.integrations.search.a626990bd2',
         'disconnect'
+      )
+    ]
+  },
+  {
+    targetSectionId: INTEGRATION_SETTING_TARGET_IDS.meego,
+    title: translate('components.settings.integrations.search.meegoTitle', 'Meego integration'),
+    description: translate(
+      'components.settings.integrations.search.meegoDescription',
+      'Connect Feishu Project or Meegle to browse work items.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('components.settings.integrations.search.meegoKeyword', 'meego'),
+      ...translateSearchKeyword('components.settings.integrations.search.meegleKeyword', 'meegle'),
+      ...translateSearchKeyword(
+        'components.settings.integrations.search.feishuProjectKeyword',
+        'feishu project'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.c450244ad7',
+        'integration'
       )
     ]
   },

@@ -5128,7 +5128,8 @@
       "assignedSubtitle": "Unresolved issues assigned to you",
       "reportedSubtitle": "Unresolved issues you reported",
       "allSubtitle": "Unresolved issues across the selected sites",
-      "doneSubtitle": "Your recently resolved issues"
+      "doneSubtitle": "Your recently resolved issues",
+      "noMeegoTasks": "No Meego tasks"
     },
     "tasksCreateDrawers": {
       "repository": "Repository",
