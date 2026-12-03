@@ -176,6 +176,7 @@ function ActivityThreadHoverCardContent({
     linkedGiteaPR: review.linkedGiteaPR,
     linkedCodebaseMR: review.linkedCodebaseMR,
     newCardStyle: foundation.newCardStyle,
+    newCardStyleV2: foundation.newCardStyleV2,
     compactCards: foundation.compactCards,
     cardDetails: foundation.cardDetails,
     agentActivityDisplayMode: foundation.agentActivityDisplayMode,

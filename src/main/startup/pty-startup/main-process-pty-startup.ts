@@ -228,7 +228,10 @@ export function bindTerminalRuntimeStartupServices(
       async () => {
         await state.localPtyProviderStartupReady
         const primary = getProviderProcessHostClient()
-        if (primary?.getDaemonIdentity()?.providerSpawn) {
+        if (!primary) {
+          return null
+        }
+        if (primary.getDaemonIdentity()?.providerSpawn) {
           return primary
         }
         return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
@@ -241,13 +244,16 @@ export function bindTerminalRuntimeStartupServices(
       }
     )
   }
-  // Chat agents run under the terminal daemon so they outlive a restart; Windows keeps today's launch.
-  if ((process.platform === 'darwin' || process.platform === 'linux') && !state.isServeMode) {
+  // Chat agents run under the terminal daemon so they outlive a restart.
+  if (!state.isServeMode) {
     installProviderRelayRoute({
       current: async () => {
         await state.localPtyProviderStartupReady
         const primary = getProviderRelayHostClient()
-        if (primary?.getDaemonIdentity()?.providerRelay) {
+        if (!primary) {
+          return null
+        }
+        if (primary.getDaemonIdentity()?.providerRelay) {
           return primary
         }
         return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
