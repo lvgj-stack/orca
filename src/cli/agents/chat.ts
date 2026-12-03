@@ -30,7 +30,30 @@ export const CHAT_HANDLERS: Record<string, CommandHandler> = {
       throw new RuntimeClientError('invalid_argument', 'Not renamed: the name has no visible text.')
     }
     printResult(result, json, (value) => `Renamed chat to "${value.name}".`)
+  },
+  'chat close': async ({ flags, client, json }) => {
+    // No default to the calling chat: closing the chat a command runs in must be asked for by id.
+    const sessionId = getRequiredStringFlag(flags, 'session')
+    const result = await client
+      .call<{ ok: true }>('agentSession.close', { sessionId })
+      .catch((error: unknown) => {
+        throw explainCloseRefusal(error)
+      })
+    printResult(result, json, () => 'Closed the chat. It stays in Session History.')
   }
+}
+
+function explainCloseRefusal(error: unknown): unknown {
+  if (
+    error instanceof RuntimeClientError &&
+    (error.message === 'structured_agent_session_unsupported' || error.code === 'method_not_found')
+  ) {
+    return new RuntimeClientError(
+      'incompatible_runtime',
+      'This Orca host cannot close chats from the CLI. Update Orca on that host, or check that it has chats turned on.'
+    )
+  }
+  return error
 }
 
 // The host answers with bare wire codes; say what they mean for this command.
