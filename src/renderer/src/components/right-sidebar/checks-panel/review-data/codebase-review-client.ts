@@ -44,13 +44,13 @@ export async function fetchCodebaseCheckRunDetailsForChecks(args: {
   })
 }
 
-/** Failures surface as a toast like other forges; the panel re-reads the review afterwards. */
+/** Failures surface as a toast like other forges; true once the title is saved. */
 export async function saveCodebaseReviewTitle(
   repo: Repo,
   worktree: Worktree | null | undefined,
   number: number,
   title: string
-): Promise<void> {
+): Promise<boolean> {
   const repoOwnerExecutionHostId = forgeOwnerHostIdForWorkspace(repo, worktree)
   const result = await codebaseApiFor({ repoOwnerExecutionHostId })
     .updateMRTitle({
@@ -67,4 +67,5 @@ export async function saveCodebaseReviewTitle(
   if (!result.ok) {
     toast.error(result.error)
   }
+  return result.ok
 }

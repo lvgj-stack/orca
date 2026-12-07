@@ -61,6 +61,7 @@ export async function readCodebaseDetailsIntoPanel(
     branch,
     'codebase',
     targetNumber,
+    null,
     targetHeadSha
   )
   const isCurrent = (): boolean =>

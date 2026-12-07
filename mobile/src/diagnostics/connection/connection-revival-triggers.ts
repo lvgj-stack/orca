@@ -6,6 +6,7 @@ import {
   type NetworkState
 } from 'expo-network'
 import { recordSocketDeadlineAppState } from '../../transport/connection/socket-deadline-clock'
+import { connectivityHandoffs } from '../../transport/connection/connectivity-handoff'
 import { createNetworkChangeFilter } from './network-change-filter'
 
 // Resume/network handoff can kill sockets without close events and suspend retry timers; nudge recovery from OS signals (#5049).
@@ -33,7 +34,11 @@ export function subscribeConnectionRevivalTriggers(
     (state) => networkChanges.seed(state),
     () => {}
   )
-  const networkSub = addNetworkStateListener((state) => networkChanges.observe(state))
+  const networkSub = addNetworkStateListener((state) => {
+    // Offline reports too: a later online one is then a restoration, which Relay redials at once.
+    connectivityHandoffs.note(state)
+    networkChanges.observe(state)
+  })
   return () => {
     appStateSub.remove()
     networkSub.remove()

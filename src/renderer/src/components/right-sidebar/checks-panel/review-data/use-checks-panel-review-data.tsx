@@ -169,12 +169,13 @@ export function useChecksPanelReviewData(model: ChecksPanelReviewDataInput) {
 
   // GitHub comments reset only when the read below would read something else; each such change
   // reruns that read, so a reset never outlives it. GitLab and Codebase comments belong to the checks timer.
+  // No head SHA: a push keeps the same comments, and resetting them drops open replies and edits.
   const hostedDetailsReview = activeGitLabReview ?? activeCodebaseReview
   const commentsReadIdentity = hostedDetailsReview
     ? hostedDetailsReview.provider
     : JSON.stringify([
         repo ? getRepoExecutionHostId(repo) : null,
-        checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo, pr?.headSha)
+        checksPanelAsyncResultKey(prCacheKey, branch, prNumber, pr?.prRepo)
       ])
   const [readCommentsIdentity, setReadCommentsIdentity] = useState(commentsReadIdentity)
   if (readCommentsIdentity !== commentsReadIdentity) {

@@ -1,4 +1,5 @@
 import { defineMethod } from '../../../core'
+import { assertIntegrationCredentialCaller } from '../../../callers/integration-credential-caller'
 import {
   CodebaseCheckRunParams,
   CodebaseConnectParams,
@@ -18,10 +19,14 @@ async function panel() {
   return import('../../../../../codebase/merge-request-review-panel')
 }
 
+const CODEBASE_ACCESS_CHANGE_REFUSAL =
+  "An agent's CLI cannot change this server's Codebase access over a pairing. Connect Codebase from Orca on the server itself."
+
 export const CODEBASE_METHODS = [
   defineMethod({
     name: 'codebase.status',
     permission: 'workspace',
+    share: 'not-shared',
     params: null,
     // Metadata only: status never decrypts the token or runs the token command.
     handler: async () => getCodebaseConnectionStatus()
@@ -29,14 +34,20 @@ export const CODEBASE_METHODS = [
   defineMethod({
     name: 'codebase.connect',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: CodebaseConnectParams,
-    handler: async (params) => connectCodebase(params)
+    handler: async (params, context) => {
+      assertIntegrationCredentialCaller(context, CODEBASE_ACCESS_CHANGE_REFUSAL)
+      return connectCodebase(params)
+    }
   }),
   defineMethod({
     name: 'codebase.disconnect',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: null,
-    handler: async () => {
+    handler: async (_params, context) => {
+      assertIntegrationCredentialCaller(context, CODEBASE_ACCESS_CHANGE_REFUSAL)
       await disconnectCodebase()
       return { ok: true as const }
     }
@@ -44,6 +55,7 @@ export const CODEBASE_METHODS = [
   defineMethod({
     name: 'codebase.mrDetails',
     permission: 'workspace',
+    share: 'not-shared',
     params: CodebaseMergeRequestParams,
     handler: async (params, { runtime }) => {
       const repo = await runtime.resolveForgeRepoExecution(params.repo)
@@ -58,6 +70,7 @@ export const CODEBASE_METHODS = [
   defineMethod({
     name: 'codebase.checkRunDetails',
     permission: 'workspace',
+    share: 'not-shared',
     params: CodebaseCheckRunParams,
     handler: async (params, { runtime }) => {
       const repo = await runtime.resolveForgeRepoExecution(params.repo)
@@ -72,6 +85,7 @@ export const CODEBASE_METHODS = [
   defineMethod({
     name: 'codebase.mrAction',
     permission: 'workspace',
+    share: 'not-shared',
     params: CodebaseMergeRequestActionParams,
     handler: async (params, { runtime }) => {
       const repo = await runtime.resolveForgeRepoExecution(params.repo)
@@ -88,6 +102,7 @@ export const CODEBASE_METHODS = [
   defineMethod({
     name: 'codebase.mrComment',
     permission: 'workspace',
+    share: 'not-shared',
     params: CodebaseMergeRequestCommentParams,
     handler: async (params, { runtime }) => {
       const repo = await runtime.resolveForgeRepoExecution(params.repo)
@@ -105,6 +120,7 @@ export const CODEBASE_METHODS = [
   defineMethod({
     name: 'codebase.updateMRTitle',
     permission: 'workspace',
+    share: 'not-shared',
     params: CodebaseMergeRequestTitleParams,
     handler: async (params, { runtime }) => {
       const repo = await runtime.resolveForgeRepoExecution(params.repo)
