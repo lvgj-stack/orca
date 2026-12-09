@@ -424,33 +424,38 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
     ).toEqual({ action: 'keep', cause: 'no-rule-matched' })
   })
 
-  it('removes 8-day settled unmerged and ignored-only bot worktrees while keeping branches, detached commits, edits, and late recheck mutations', async () => {
-    const settled = createRealGitRepoAndWorktree({ branch: 'bot/settled', commitFeature: true })
-    const settledHead = git(settled.worktreePath, ['rev-parse', 'HEAD'])
-    const detached = createRealGitRepoAndWorktree({ branch: 'bot/detached', commitFeature: true })
-    git(detached.worktreePath, ['checkout', '--detach', 'HEAD'])
-    git(detached.repo.path, ['branch', '-D', 'bot/detached'])
-    const tracked = createRealGitRepoAndWorktree({ branch: 'bot/tracked', commitFeature: true })
-    writeFileSync(join(tracked.worktreePath, 'feature.txt'), 'unsaved edit\n')
-    const untracked = createRealGitRepoAndWorktree({ branch: 'bot/untracked', commitFeature: true })
-    writeFileSync(join(untracked.worktreePath, 'draft.txt'), 'untracked\n')
-    const ignoredOnly = createRealGitRepoAndWorktree({ branch: 'bot/ignored' })
-    writeFileSync(join(ignoredOnly.repo.path, '.gitignore'), '.env\n')
-    git(ignoredOnly.repo.path, ['add', '.gitignore'])
-    git(ignoredOnly.repo.path, ['commit', '-m', 'ignore env'])
-    git(ignoredOnly.worktreePath, ['merge', '--ff-only', 'main'])
-    writeFileSync(join(ignoredOnly.worktreePath, '.env'), 'LOCAL_ONLY=1\n')
+  it.each([
+    'settled',
+    'detached',
+    'tracked',
+    'untracked',
+    'ignored',
+    'recheck-dirty',
+    'recheck-detach'
+  ] as const)('protects bot worktree data during cleanup: %s', async (scenario) => {
+    const branch = `bot/${scenario}`
+    const wt = createRealGitRepoAndWorktree({ branch, commitFeature: scenario !== 'ignored' })
+    if (scenario === 'detached') {
+      git(wt.worktreePath, ['checkout', '--detach', 'HEAD'])
+      git(wt.repo.path, ['branch', '-D', branch])
+    } else if (scenario === 'tracked') {
+      writeFileSync(join(wt.worktreePath, 'feature.txt'), 'unsaved edit\n')
+    } else if (scenario === 'untracked') {
+      writeFileSync(join(wt.worktreePath, 'draft.txt'), 'untracked\n')
+    } else if (scenario === 'ignored') {
+      writeFileSync(join(wt.repo.path, '.gitignore'), '.env\n')
+      git(wt.repo.path, ['add', '.gitignore'])
+      git(wt.repo.path, ['commit', '-m', 'ignore env'])
+      git(wt.worktreePath, ['merge', '--ff-only', 'main'])
+      writeFileSync(join(wt.worktreePath, '.env'), 'LOCAL_ONLY=1\n')
+    }
+    const worktreeHead = git(wt.worktreePath, ['rev-parse', 'HEAD'])
     const settledBase = 2_000_000_000_000
     const [now6d, now8d] = [settledBase + 6 * DAY_MS, settledBase + 8 * DAY_MS]
     const db = new OrchestrationDb(':memory:')
     openDbs.push({ close: () => db.close() })
     let dispatchSeq = 0
-    const collectOne = async (
-      wt: ReturnType<typeof createRealGitRepoAndWorktree>,
-      branch: string,
-      now: number,
-      forbidRemove = false
-    ) => {
+    const collectOne = async (branch: string, now: number, forbidRemove = false) => {
       seedSettledBotWorker(db, `disp-settled-${++dispatchSeq}`, wt.worktreeId)
       const summary = {
         ...makeSummary({
@@ -482,7 +487,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
             ? deleteBranchAfterWorktreeRemoval(
                 wt.repo.path,
                 branch.replace(/^refs\/heads\//, ''),
-                settledHead,
+                worktreeHead,
                 {}
               )
             : {}
@@ -512,55 +517,47 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
 
     const kept = { action: 'keep', cause: 'no-rule-matched' }
     const deleted = { action: 'delete', reason: 'bot-workspace' }
-    // Unmerged named-branch bot worktree: kept at 6d, removed at 8d with branch preserved.
-    expect(evalAt(await collectOne(settled, 'refs/heads/bot/settled', now6d), now6d)).toEqual(kept)
-    const at8d = await collectOne(settled, 'refs/heads/bot/settled', now8d)
-    expect(at8d.workspace.input.blockers).toContain('unpushed-commits')
-    expect(evalAt(at8d, now8d)).toEqual(deleted)
-    expect(await removeOne(at8d)).toEqual({
-      outcome: 'removed',
-      reason: 'bot-workspace',
-      branchKept: 'bot/settled'
+    if (scenario === 'settled') {
+      expect(evalAt(await collectOne('refs/heads/bot/settled', now6d), now6d)).toEqual(kept)
+      const at8d = await collectOne('refs/heads/bot/settled', now8d)
+      expect(at8d.workspace.input.blockers).toContain('unpushed-commits')
+      expect(evalAt(at8d, now8d)).toEqual(deleted)
+      expect(await removeOne(at8d)).toEqual({
+        outcome: 'removed',
+        reason: 'bot-workspace',
+        branchKept: 'bot/settled'
+      })
+      expect(existsSync(wt.worktreePath)).toBe(false)
+      expect(git(wt.repo.path, ['rev-parse', '--verify', 'refs/heads/bot/settled'])).toBe(
+        worktreeHead
+      )
+      return
+    }
+    if (scenario === 'detached' || scenario === 'tracked' || scenario === 'untracked') {
+      const ref = scenario === 'detached' ? '' : `refs/heads/${branch}`
+      expect(evalAt(await collectOne(ref, now8d), now8d)).toEqual(kept)
+      return
+    }
+    if (scenario === 'ignored') {
+      const ignored = await collectOne('refs/heads/bot/ignored', now8d)
+      expect(ignored.workspace.input.blockers).toContain('ignored-files')
+      expect(await removeOne(ignored)).toEqual({ outcome: 'removed', reason: 'bot-workspace' })
+      expect(existsSync(wt.worktreePath)).toBe(false)
+      return
+    }
+    const entry = await collectOne(`refs/heads/${branch}`, now8d, true)
+    expect(evalAt(entry, now8d)).toEqual(deleted)
+    if (scenario === 'recheck-dirty') {
+      writeFileSync(join(wt.worktreePath, 'feature.txt'), 'late edit\n')
+    } else {
+      git(wt.worktreePath, ['checkout', '--detach', 'HEAD'])
+    }
+    expect(await removeOne(entry)).toEqual({
+      outcome: 'kept',
+      keepCause: 'no-rule-matched',
+      keptOnRecheck: true
     })
-    expect(existsSync(settled.worktreePath)).toBe(false)
-    expect(git(settled.repo.path, ['rev-parse', '--verify', 'refs/heads/bot/settled'])).toBe(
-      settledHead
-    )
-
-    // Detached unpushed, tracked edit, and untracked file stay kept at 8d.
-    for (const [wt, branch] of [
-      [detached, ''],
-      [tracked, 'refs/heads/bot/tracked'],
-      [untracked, 'refs/heads/bot/untracked']
-    ] as const) {
-      expect(evalAt(await collectOne(wt, branch, now8d), now8d)).toEqual(kept)
-    }
-
-    // Ignored-only bot worktree triggers ignored-files yet is removed under default policy.
-    const ignored = await collectOne(ignoredOnly, 'refs/heads/bot/ignored', now8d)
-    expect(ignored.workspace.input.blockers).toContain('ignored-files')
-    expect(await removeOne(ignored)).toEqual({ outcome: 'removed', reason: 'bot-workspace' })
-    expect(existsSync(ignoredOnly.worktreePath)).toBe(false)
-
-    // Recheck catches both late edits and late HEAD detachment (even with a stale summary branch).
-    for (const [mutation, mutate] of [
-      ['dirty', (p: string) => writeFileSync(join(p, 'feature.txt'), 'late edit\n')],
-      ['detach', (p: string) => git(p, ['checkout', '--detach', 'HEAD'])]
-    ] as const) {
-      const wt = createRealGitRepoAndWorktree({
-        branch: `bot/recheck-${mutation}`,
-        commitFeature: true
-      })
-      const entry = await collectOne(wt, `refs/heads/bot/recheck-${mutation}`, now8d, true)
-      expect(evalAt(entry, now8d)).toEqual(deleted)
-      mutate(wt.worktreePath)
-      expect(await removeOne(entry)).toEqual({
-        outcome: 'kept',
-        keepCause: 'no-rule-matched',
-        keptOnRecheck: true
-      })
-      expect(existsSync(wt.worktreePath)).toBe(true)
-    }
+    expect(existsSync(wt.worktreePath)).toBe(true)
   })
 
   it.each([
