@@ -132,14 +132,12 @@ export function prepareLoadedProfileSettings(
     visibleTaskProviders: parsed.settings?.visibleTaskProviders,
     defaultTaskSource: parsed.settings?.defaultTaskSource
   })
-  const visibleTaskProvidersDefaultedForJira =
-    parsed.settings?.visibleTaskProvidersDefaultedForJira === true
-  const visibleTaskProvidersDefaultedForMeego =
-    parsed.settings?.visibleTaskProvidersDefaultedForMeego === true
+  const jiraDefaulted = parsed.settings?.visibleTaskProvidersDefaultedForJira === true
+  const meegoDefaulted = parsed.settings?.visibleTaskProvidersDefaultedForMeego === true
   const migratedVisibleTaskProviders = [
     ...rawTaskProviderSettings.visibleTaskProviders,
-    ...(visibleTaskProvidersDefaultedForJira ? [] : ['jira' as const]),
-    ...(visibleTaskProvidersDefaultedForMeego ? [] : ['meego' as const])
+    ...(jiraDefaulted ? [] : ['jira' as const]),
+    ...(meegoDefaulted ? [] : ['meego' as const])
   ]
   const taskProviderSettings = normalizeTaskProviderSettings({
     visibleTaskProviders: migratedVisibleTaskProviders,
@@ -161,7 +159,7 @@ export function prepareLoadedProfileSettings(
   if (migratePrimarySelectionPlatformDefault || stampPrimarySelectionTerminalDefaults) {
     markNeedsSave()
   }
-  if (!visibleTaskProvidersDefaultedForJira || !visibleTaskProvidersDefaultedForMeego) {
+  if (!jiraDefaulted || !meegoDefaulted) {
     markNeedsSave()
   }
   const claudeAgentTeamsDefaultDisabledMigrated =

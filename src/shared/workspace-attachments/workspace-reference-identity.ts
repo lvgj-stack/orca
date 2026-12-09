@@ -4,6 +4,7 @@ import { parseLinearIssueInput, parseLinearIssueUrlIntent } from '../linear/link
 import { getTaskSourceCacheScope } from '../work-items/task-source-context'
 import type { WorkspaceAttachment } from '../worktree/types'
 import { getPublicForgeProviderForHost } from '../git/remotes/public-forge-host'
+import { toGitLabIssueRoutePath } from '../new-workspace/gitlab-links'
 
 export type WorkspaceReferenceQuery =
   | { kind: 'url'; identity: string }
@@ -78,7 +79,7 @@ export function parseWorkspaceReferenceUrl(
 ): WorkspaceAttachment {
   const url = referenceUrl(input)
   const knownProvider = referenceHostProvider(url.hostname)
-  const item = parseReferenceRoute(url, knownProvider ?? providerHint)
+  const item = parseReferenceRoute(url, knownProvider ?? providerHint, input)
   if (
     (knownProvider && item.provider !== knownProvider) ||
     (providerHint && item.provider !== providerHint)
@@ -90,7 +91,8 @@ export function parseWorkspaceReferenceUrl(
 
 function parseReferenceRoute(
   url: URL,
-  providerHint?: WorkspaceAttachment['provider']
+  providerHint: WorkspaceAttachment['provider'] | undefined,
+  input: string
 ): WorkspaceAttachment {
   const linear = parseLinearIssueUrlIntent(url.href)
   if (linear) {
@@ -112,7 +114,7 @@ function parseReferenceRoute(
   // Git hosts (and Bitbucket Server /repos/ file views) also serve /browse/KEY-1 paths.
   const jira =
     (!providerHint || providerHint === 'jira') && !url.pathname.includes('/repos/')
-      ? parseJiraIssueUrl(url.href)
+      ? parseJiraIssueUrl(input)
       : null
   if (jira) {
     url.pathname = `${jira.sitePath}/browse/${jira.issueKey}`
@@ -127,7 +129,7 @@ function parseReferenceRoute(
   }
   // /-/work_items/N is GitLab's newer route for issues.
   const gitlab = /^(\/.+)\/-\/(merge_requests|issues|work_items)\/(\d+)(?:\/.*)?$/.exec(
-    url.pathname
+    toGitLabIssueRoutePath(url.pathname)
   )
   if (gitlab && url.hostname !== 'github.com' && url.hostname !== 'linear.app') {
     return numberedReference(

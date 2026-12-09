@@ -49,8 +49,6 @@ import { isRpcDeliveryUnknown } from '../../../transport/rpc/rpc-delivery-ambigu
 import type { NewWorktreeDrawerView } from '../modal/use-new-worktree-drawer-navigation'
 import { suggestCreatureNameForPaths as getSuggestedCreatureName } from '../../../../../src/shared/worktree/naming/worktree-name-suggestion'
 
-type Composer = ReturnType<typeof useMobileComposerSource>
-
 export function useNewWorkspaceCreateSubmit(args: {
   client: RpcClient | null
   hostId?: string
@@ -63,7 +61,7 @@ export function useNewWorkspaceCreateSubmit(args: {
   setRuntimeSettings: (settings: NewWorktreeRuntimeSettings) => void
   detectedAgentIds: Set<string> | null
   sshGate: WorkspaceSshGate
-  composer: Composer
+  composer: ReturnType<typeof useMobileComposerSource>
   note: string
   existingWorktreePaths?: readonly string[]
   retiredWorktreeNames: RetiredNameRegistry
