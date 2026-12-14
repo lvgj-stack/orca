@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { MeegoIntegrationCard } from './meego-integration-card'
-import { installFixtureMeegoApi } from './meego-fixture-api'
+import { installFixtureMeegoApi } from './meego-api.test-fixture'
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 

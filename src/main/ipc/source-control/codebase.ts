@@ -41,18 +41,18 @@ function optionalString(value: unknown): string | null {
 }
 
 function normalizeConnectInput(value: unknown): CodebaseConnectArgs | null {
-  if (!value || typeof value !== 'object') {
+  if (!value || typeof value !== 'object' || !('authMode' in value)) {
     return null
   }
-  const raw = value as Record<string, unknown>
+  const raw = value
   if (raw.authMode !== 'token' && raw.authMode !== 'command') {
     return null
   }
   return {
     authMode: raw.authMode,
-    token: optionalString(raw.token),
-    command: optionalString(raw.command),
-    hosts: optionalString(raw.hosts)
+    token: optionalString('token' in raw ? raw.token : undefined),
+    command: optionalString('command' in raw ? raw.command : undefined),
+    hosts: optionalString('hosts' in raw ? raw.hosts : undefined)
   }
 }
 

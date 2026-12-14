@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { MeegoConnectDialog } from './meego-connect-dialog'
-import { installFixtureMeegoApi } from './meego-fixture-api'
+import { installFixtureMeegoApi } from './meego-api.test-fixture'
 
 function dialog(): React.JSX.Element {
   return (

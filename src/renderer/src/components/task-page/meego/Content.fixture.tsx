@@ -2,7 +2,7 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import {
   FIXTURE_MEEGO_ITEMS,
   installFixtureMeegoApi
-} from '../../integrations/task-trackers/meego-fixture-api'
+} from '../../integrations/task-trackers/meego-api.test-fixture'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
 import { TaskPageMeegoContent } from './Content'
 import { useMeegoTaskViewStore } from './meego-task-view-store'
