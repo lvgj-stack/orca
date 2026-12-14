@@ -112,7 +112,7 @@ export function loadStoredCodebaseToken(options: { force?: boolean } = {}): Prom
       return null
     }
     try {
-      cachedToken = readStoredCredentialToken('Codebase', await readFile(path)) || null
+      cachedToken = (await readStoredCredentialToken('Codebase', await readFile(path))) || null
       credentialError = null
       return cachedToken
     } catch (error) {

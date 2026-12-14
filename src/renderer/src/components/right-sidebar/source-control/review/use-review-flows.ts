@@ -173,6 +173,7 @@ export function useSourceControlReviewFlows(foundation: SourceControlPanelFounda
     prGenerating,
     prTitle,
     pullRequestFieldsInitialized: createReviewComposer.pullRequestFieldsInitialized,
+    remoteStatus,
     worktreePath
   })
 

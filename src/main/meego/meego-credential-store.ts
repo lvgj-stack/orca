@@ -137,7 +137,7 @@ export function loadStoredMeegoSecret(): Promise<MeegoStoredSecret | null> {
     }
     try {
       cachedSecret = parseMeegoStoredSecret(
-        readStoredCredentialToken('Meego', await readFile(path))
+        await readStoredCredentialToken('Meego', await readFile(path))
       )
       credentialError = null
       return cachedSecret

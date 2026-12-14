@@ -15,10 +15,13 @@ export function skipsDirectEndpoint(
 ): boolean {
   return (
     host.relay !== undefined &&
-    (host.connectionMode === 'relay' ||
-      isLinkLocalEndpoint(host.endpoint) ||
-      isLoopbackEndpoint(host.endpoint))
+    (host.connectionMode === 'relay' || isUnreachableFromPhone(host.endpoint))
   )
+}
+
+// Pairing applies the same rule to a Relay offer's direct candidate.
+export function isUnreachableFromPhone(endpoint: string): boolean {
+  return isLinkLocalEndpoint(endpoint) || isLoopbackEndpoint(endpoint)
 }
 
 /**
