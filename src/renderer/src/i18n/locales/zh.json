@@ -17591,7 +17591,14 @@
             "crossRepoDifferentTaskSource": "GitHub URL 指向 {{repo}}，与所选任务来源不同",
             "crossRepoDifferentProject": "GitHub URL 指向 {{repo}}，与所选项目不同",
             "useAsWorkspaceName": "使用 <name>“{{name}}”</name> 作为工作区名称",
-            "createNewBranchNamed": "创建新分支 <name>{{name}}</name>"
+            "createNewBranchNamed": "创建新分支 <name>{{name}}</name>",
+            "loadingMeego": "正在加载 Meego 工作项…",
+            "meegoDisconnected": "在设置中连接 Meego 后即可关联此工作项",
+            "meegoHostNotConnected": "此 Meego 站点不是你已连接的站点",
+            "meegoReadFailed": "无法加载此 Meego 工作项",
+            "meegoLoaded": "已加载 Meego 工作项",
+            "meegoMode": "Meego",
+            "searchMeego": "筛选我的 Meego 待办，或粘贴工作项 URL"
           },
           "ProjectCombobox": {
             "empty": "没有匹配搜索的项目",
@@ -17632,7 +17639,8 @@
                   "b1418294ea": "开始输入以搜索 GitLab MR 和议题",
                   "80e7791c93": "没有匹配的分支",
                   "b4e65d98a6": "开始输入以搜索 Linear 议题",
-                  "5ba5d3e516": "开始输入以搜索 Jira 议题，或粘贴议题 URL"
+                  "5ba5d3e516": "开始输入以搜索 Jira 议题，或粘贴议题 URL",
+                  "meegoNoTodos": "没有 Meego 待办。粘贴工作项 URL 即可关联。"
                 }
               }
             }

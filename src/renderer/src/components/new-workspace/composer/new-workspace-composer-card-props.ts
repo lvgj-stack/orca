@@ -16,6 +16,7 @@ import type { GitHubWorkItem } from '../../../../../shared/github/work-items/wor
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import type { JiraIssue } from '../../../../../shared/jira/jira-types'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
+import type { MeegoWorkItem } from '../../../../../shared/meego/meego-types'
 import type { SetupAgentStartupPolicy } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { SparsePreset } from '../../../../../shared/worktree/create-types'
 import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
@@ -104,6 +105,7 @@ export type NewWorkspaceComposerCardProps = {
   smartNameMode?: SmartNameMode
   onSmartLinearIssueSelect: (issue: LinearIssue) => void
   onSmartJiraIssueSelect?: (issue: JiraIssue, sourceContext: TaskSourceContext) => void
+  onSmartMeegoItemSelect?: (item: MeegoWorkItem) => void
   onOpenJiraSettings?: () => void
   smartNameSelection: SmartWorkspaceNameSelection | null
   onClearSmartNameSelection: () => void

@@ -8,6 +8,7 @@ import {
 } from '../name-field/smart-workspace-name-field-model'
 import { canUseGitLabSmartSource } from './smart-workspace-provider-availability'
 import type { useWorkItemSourceState } from './use-work-item-source-state'
+import type { MeegoSource } from './use-meego-source'
 import { useTranslate } from '../../../i18n/use-translate'
 
 type FieldState = ReturnType<typeof useWorkItemSourceState>
@@ -45,7 +46,8 @@ export function useSmartWorkspaceFieldAvailability({
   linearStatusChecked,
   linearStatusPending,
   checkLinearConnection,
-  jiraSourceConnected
+  jiraSourceConnected,
+  meegoSource
 }: {
   props: NormalizedWorkItemSourceSearchProps
   state: FieldState
@@ -63,6 +65,7 @@ export function useSmartWorkspaceFieldAvailability({
   linearStatusPending: boolean
   checkLinearConnection: () => Promise<void>
   jiraSourceConnected: boolean
+  meegoSource: Pick<MeegoSource, 'connected' | 'connectionPending'>
 }) {
   const t = useTranslate()
   const { disabled, textOnly, repoBackedSourcesDisabled, branchesEnabled, value } = props
@@ -112,6 +115,9 @@ export function useSmartWorkspaceFieldAvailability({
     if (item.id === 'jira') {
       return jiraSourceConnected
     }
+    if (item.id === 'meego') {
+      return meegoSource.connected
+    }
     if (item.id === 'branches') {
       return branchesEnabled && !repoBackedSourcesDisabled
     }
@@ -121,6 +127,7 @@ export function useSmartWorkspaceFieldAvailability({
   const mode =
     availableModes.some((item) => item.id === storedMode) ||
     (storedMode === 'linear' && linearStatusPending && !textOnly) ||
+    (storedMode === 'meego' && meegoSource.connectionPending && !textOnly) ||
     (storedMode === 'gitlab' && !preflightStatusCurrent && !textOnly && !repoBackedSourcesDisabled)
       ? storedMode
       : (availableModes[0]?.id ?? 'text')

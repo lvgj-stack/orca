@@ -7,6 +7,7 @@ import { WorkspaceEmojiPickerButton } from '@/components/workspace-emoji/Workspa
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { isCommandInputCaretKey } from '@/lib/keyboard/command-input-caret-keys'
 import { isBlockingJiraUrlIntent } from '../../../../../shared/new-workspace/smart-workspace-source-results'
+import { parseMeegoUrlIntent } from '../../../../../shared/new-workspace/smart-workspace-meego-source'
 import { isBlockingLinearUrlIntent } from '../../../../../shared/new-workspace/smart-workspace-linear-intent'
 import { isComposerFieldToFieldFocus } from './smart-workspace-source-popover-focus'
 import { replaceCompletedWorkspaceEmojiShortcode } from '@/lib/workspace/display/workspace-emoji-shortcodes'
@@ -55,6 +56,7 @@ export function renderSmartWorkspaceNameInput(
     resolvedCommandValue,
     handleSelect,
     jiraSource,
+    meegoSource,
     placeholder,
     jiraStatusId,
     linearStatusId,
@@ -218,7 +220,9 @@ export function renderSmartWorkspaceNameInput(
           const pasted = event.clipboardData.getData('text')
           if (
             !pasted ||
-            (!isBlockingJiraUrlIntent(mode, pasted) && !isBlockingLinearUrlIntent(mode, pasted))
+            (!isBlockingJiraUrlIntent(mode, pasted) &&
+              !isBlockingLinearUrlIntent(mode, pasted) &&
+              !parseMeegoUrlIntent(mode, pasted, [meegoSource.connectedHost]))
           ) {
             return
           }
@@ -292,7 +296,7 @@ export function renderSmartWorkspaceNameInput(
                 return
               }
             }
-            if (mode === 'jira' || jiraSource.intent) {
+            if (mode === 'jira' || jiraSource.intent || mode === 'meego' || meegoSource.intent) {
               event.preventDefault()
               return
             }
@@ -316,9 +320,17 @@ export function renderSmartWorkspaceNameInput(
         }}
         placeholder={placeholder}
         disabled={disabled}
-        aria-busy={(jiraSource.intent && jiraSource.loading) || unresolvedLinearUrlIntent}
+        aria-busy={
+          (jiraSource.intent && jiraSource.loading) ||
+          (meegoSource.intent && meegoSource.loading) ||
+          unresolvedLinearUrlIntent
+        }
         aria-describedby={
-          jiraSource.intent ? jiraStatusId : unresolvedLinearUrlIntent ? linearStatusId : undefined
+          jiraSource.intent || meegoSource.intent
+            ? jiraStatusId
+            : unresolvedLinearUrlIntent
+              ? linearStatusId
+              : undefined
         }
         adornment={showEmojiPickerButton ? 'trailing' : 'none'}
         className="h-9 bg-background pl-8 text-sm"

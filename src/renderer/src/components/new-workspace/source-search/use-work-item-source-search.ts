@@ -66,14 +66,14 @@ export function useWorkItemSourceSearch({
   const shouldQueryGithub =
     sourceQueryWithinLimit &&
     !repoBackedSourcesDisabled &&
-    !foundation.jiraSource.intent &&
+    !foundation.taskUrlIntent &&
     !linearUrlIntentOwnsInput &&
     !textOnly &&
     foundation.repoBackedSearchTargets.length > 0 &&
     (foundation.mode === 'smart' || foundation.mode === 'github')
   const shouldQueryLinear =
     linearQueryWithinLimit &&
-    !foundation.jiraSource.intent &&
+    !foundation.taskUrlIntent &&
     !textOnly &&
     foundation.linearAvailable &&
     (foundation.mode === 'smart' || foundation.mode === 'linear')
@@ -105,7 +105,7 @@ export function useWorkItemSourceSearch({
   const shouldQueryGitlab =
     sourceQueryWithinLimit &&
     !repoBackedSourcesDisabled &&
-    !foundation.jiraSource.intent &&
+    !foundation.taskUrlIntent &&
     !linearUrlIntentOwnsInput &&
     !textOnly &&
     foundation.gitlabSourceAvailable &&

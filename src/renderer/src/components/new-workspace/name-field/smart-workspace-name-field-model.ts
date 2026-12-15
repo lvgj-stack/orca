@@ -5,6 +5,7 @@ import type { GitHubWorkItem } from '../../../../../shared/github/work-items/wor
 import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
 import type { JiraIssue, JiraSite } from '../../../../../shared/jira/jira-types'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
+import type { MeegoWorkItem } from '../../../../../shared/meego/meego-types'
 import type { BaseRefSearchResult } from '../../../../../shared/repository/repo-types'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type {
@@ -28,6 +29,8 @@ export type SmartWorkspaceNameFieldProps = {
   onLinearIssueSelect: (issue: LinearIssue) => void
   onJiraIssueSelect?: (issue: JiraIssue, sourceContext: TaskSourceContext) => void
   onOpenJiraSettings?: () => void
+  /** Offers the Meego tab and Meego URL pastes; omitted surfaces never show Meego. */
+  onMeegoItemSelect?: (item: MeegoWorkItem) => void
   selectedSource: SmartWorkspaceNameSelection | null
   onClearSelectedSource: () => void
   gitlabSourceContext?: TaskSourceContext | null
@@ -49,7 +52,15 @@ export type SmartWorkspaceNameFieldProps = {
 }
 
 export type SmartWorkspaceNameSelection = {
-  kind: 'github-pr' | 'github-issue' | 'gitlab-mr' | 'gitlab-issue' | 'branch' | 'linear' | 'jira'
+  kind:
+    | 'github-pr'
+    | 'github-issue'
+    | 'gitlab-mr'
+    | 'gitlab-issue'
+    | 'branch'
+    | 'linear'
+    | 'jira'
+    | 'meego'
   label: string
   url?: string
 }
@@ -106,6 +117,7 @@ export type WorkItemSourceSearchProps = Pick<
   | 'jiraSourceContext'
 > & {
   sourceSelected?: boolean
+  meegoEnabled?: boolean
   gitlabEnabled?: boolean
   typedTextEnabled?: boolean
   defaultLinearWorkspaceId?: string

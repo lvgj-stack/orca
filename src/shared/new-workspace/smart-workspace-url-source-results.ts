@@ -18,6 +18,7 @@ type SmartWorkspaceUrlSourceMode =
   | 'branches'
   | 'linear'
   | 'jira'
+  | 'meego'
   | 'text'
 
 export type SmartWorkspaceUrlSourceRow =

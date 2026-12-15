@@ -35,6 +35,7 @@ export function useWorkItemSourcePresentation(
 ) {
   const {
     jiraSource,
+    meegoSource,
     branches,
     mode,
     branchResultsSource,
@@ -129,6 +130,9 @@ export function useWorkItemSourcePresentation(
         })
       ),
       linearUrlIntentOwnsResults: true,
+      meegoIntent: meegoSource.intent,
+      meegoItem: meegoSource.item,
+      meegoItems: meegoSource.todoItems,
       githubUrlIntent,
       gitlabUrlIntent,
       mode,
@@ -156,6 +160,9 @@ export function useWorkItemSourcePresentation(
     linearIssues,
     linearUrlIntentOwnsInput,
     linearUrlLookupFailed,
+    meegoSource.intent,
+    meegoSource.item,
+    meegoSource.todoItems,
     mode,
     selectedRepo?.id,
     value
@@ -176,7 +183,7 @@ export function useWorkItemSourcePresentation(
   const isQueryStale =
     !linearUrlIntentOwnsInput && trimmedValue.length > 0 && trimmedDebouncedQuery !== trimmedValue
   // Why: unambiguous refs highlight their source row instead of the typed-text fallback.
-  const sourceIntent = useMemo<'github' | 'gitlab' | 'linear' | 'jira' | null>(() => {
+  const sourceIntent = useMemo<'github' | 'gitlab' | 'linear' | 'jira' | 'meego' | null>(() => {
     if (!isSmartWorkspaceSourceQueryWithinLimit(value)) {
       return null
     }
@@ -186,6 +193,9 @@ export function useWorkItemSourcePresentation(
     }
     if (jiraSource.intent) {
       return 'jira'
+    }
+    if (meegoSource.intent) {
+      return 'meego'
     }
     if (/^#\d+$/.test(trimmed) || parseGitHubIssueOrPRLink(trimmed) !== null) {
       return 'github'
@@ -206,7 +216,7 @@ export function useWorkItemSourcePresentation(
       }
     }
     return null
-  }, [jiraSource.intent, linearAvailable, rows, value])
+  }, [jiraSource.intent, linearAvailable, meegoSource.intent, rows, value])
   // Why: a slow host status read must not let Enter accept a pasted Linear URL as plain text.
   const unresolvedLinearUrlIntent =
     linearUrlIntentOwnsInput &&
@@ -238,7 +248,14 @@ export function useWorkItemSourcePresentation(
     linearLoading && (!linearUrlIntentOwnsInput || showLinearUrlLoadingFeedback)
   const loading = jiraSource.intent
     ? jiraSource.loading
-    : githubLoading || gitlabLoading || branchesLoading || visibleLinearLoading || jiraLoading
+    : meegoSource.intent
+      ? meegoSource.loading
+      : githubLoading ||
+        gitlabLoading ||
+        branchesLoading ||
+        visibleLinearLoading ||
+        jiraLoading ||
+        (mode === 'meego' && meegoSource.todoLoading)
   // Why: only spin on first load, not refreshes with retained rows.
   const showSearchSpinner = loading && searchResultRows.length === 0
   const ActiveInputIcon =

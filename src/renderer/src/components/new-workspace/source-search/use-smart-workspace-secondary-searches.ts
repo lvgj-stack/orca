@@ -18,7 +18,7 @@ import { isIntegrationCredentialDecryptionError } from '../../../../../shared/se
 import { getSmartWorkspaceLinearSearchQuery } from '../../../../../shared/new-workspace/smart-workspace-linear-intent'
 import { RESULT_LIMIT } from '../name-field/smart-workspace-name-field-model'
 import { restrictJiraQueryToProject } from '../../../../../shared/jira/jira-project-reference'
-import { getBranchSearchRequest } from '../../../../../shared/new-workspace/smart-workspace-source-results'
+import { getBranchSearchRequest } from '../../../../../shared/new-workspace/smart-workspace-branch-search-request'
 import type { useWorkItemSourceFoundation } from './use-work-item-source-foundation'
 
 export function useSmartWorkspaceSecondarySearches({
@@ -40,7 +40,7 @@ export function useSmartWorkspaceSecondarySearches({
 }): void {
   const {
     disabled,
-    jiraSource,
+    taskUrlIntent,
     branchesEnabled,
     repoBackedSourcesDisabled,
     textOnly,
@@ -77,7 +77,7 @@ export function useSmartWorkspaceSecondarySearches({
   const branchSearchRequest = useMemo(
     () =>
       getBranchSearchRequest({
-        disabled: disabled || jiraSource.intent || linearUrlIntentOwnsInput,
+        disabled: disabled || taskUrlIntent || linearUrlIntentOwnsInput,
         branchesEnabled: branchesEnabled && !repoBackedSourcesDisabled,
         textOnly,
         mode,
@@ -89,7 +89,7 @@ export function useSmartWorkspaceSecondarySearches({
       branchesEnabled,
       debouncedQuery,
       disabled,
-      jiraSource.intent,
+      taskUrlIntent,
       linearUrlIntentOwnsInput,
       mode,
       repoBackedSourcesDisabled,

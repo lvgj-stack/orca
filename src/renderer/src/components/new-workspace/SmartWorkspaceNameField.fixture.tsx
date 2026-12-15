@@ -15,6 +15,7 @@ import type {
 import type { LinearIssue } from '../../../../shared/linear/issue-types'
 import type { LinearConnectionStatus } from '../../../../shared/linear/workspace-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import { installFixtureMeegoApi } from '../integrations/task-trackers/meego-api.test-fixture'
 import SmartWorkspaceNameField from './SmartWorkspaceNameField'
 import type { SmartWorkspaceNameFieldProps } from './name-field/smart-workspace-name-field-model'
 
@@ -179,6 +180,7 @@ const jiraIssuesFixture: JiraIssue[] = [
 ]
 
 function seedSourceProviders(): void {
+  installFixtureMeegoApi({ connected: true, host: 'project.feishu.cn' })
   window.api = {
     ...window.api,
     linear: {
@@ -260,6 +262,9 @@ function ComposerSurfacePreview({ initialQuery = '' }: { initialQuery?: string }
               label: `${issue.key} ${issue.title}`,
               url: issue.url
             })
+          }
+          onMeegoItemSelect={(item) =>
+            setSelectedSource({ kind: 'meego', label: `#${item.id} ${item.name}`, url: item.url })
           }
           selectedSource={selectedSource}
           onClearSelectedSource={() => setSelectedSource(null)}
@@ -388,6 +393,31 @@ export const jiraDropdownOpen = defineFixture({
     await wait(80)
     if (!document.querySelector('[data-workspace-source-suggestions="true"]')) {
       throw new Error('Source suggestions popover closed when opening Jira project dropdown')
+    }
+  }
+})
+
+export const meego = defineFixture({
+  width: 480,
+  setup: seedSourceProviders,
+  render: () => <ComposerSurfacePreview />,
+  interact: (frame) => selectMode(frame, 'meego')
+})
+
+export const meegoPastedUrl = defineFixture({
+  width: 480,
+  setup: seedSourceProviders,
+  render: () => (
+    <ComposerSurfacePreview initialQuery="https://project.feishu.cn/demo/story/detail/6512340001" />
+  ),
+  interact: async (frame) => {
+    await wait(60)
+    const input = frame.querySelector<HTMLInputElement>('[data-workspace-name-input="true"]')
+    input?.focus()
+    pressControl(input)
+    await wait(600)
+    if (!document.body.textContent?.includes('Support device-code login for the CLI')) {
+      throw new Error('Pasted Meego URL did not resolve to its work item row')
     }
   }
 })

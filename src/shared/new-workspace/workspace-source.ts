@@ -4,9 +4,11 @@ import { branchRefLabel } from '../git/refs/branch-ref-label'
 import type { WorkspaceLinkedItem as FolderWorkspaceLinkedTask } from '../worktree/types'
 import type { JiraIssue } from '../jira/jira-types'
 import type { LinearIssue } from '../linear/issue-types'
+import type { MeegoWorkItem } from '../meego/meego-types'
 import {
   getLinkedWorkItemSuggestedName,
   getLinkedWorkItemWorkspaceName,
+  slugifyForWorkspaceName,
   type WorkspaceIntentWorkItem
 } from '../workspace/naming/workspace-name'
 import { isWorkItemLookupText } from './work-item-lookup-text'
@@ -39,6 +41,11 @@ export type JiraWorkspaceSource = WorkspaceSourceLinkedItem & {
   type: 'issue'
 }
 
+export type MeegoWorkspaceSource = WorkspaceSourceLinkedItem & {
+  provider: 'meego'
+  type: 'issue'
+}
+
 export type WorkspaceSourceItemLike = Omit<WorkspaceSourceLinkedItem, 'provider'> & {
   provider?: WorkspaceSourceProvider
 }
@@ -51,6 +58,7 @@ export type WorkspaceSourceSelectionKind =
   | 'branch'
   | 'linear'
   | 'jira'
+  | 'meego'
 
 export type WorkspaceSourceSelection = {
   kind: WorkspaceSourceSelectionKind
@@ -150,6 +158,25 @@ export function buildJiraWorkspaceSource(
   }
 }
 
+export function buildMeegoWorkspaceSource(
+  item: Pick<MeegoWorkItem, 'id' | 'name' | 'url'>
+): MeegoWorkspaceSource {
+  const number = Number(item.id)
+  return {
+    provider: 'meego',
+    type: 'issue',
+    // Meego ids are well under 2^53; an unsafe one is dropped by attachment normalization.
+    number: Number.isSafeInteger(number) ? number : 0,
+    title: item.name,
+    url: item.url
+  }
+}
+
+/** `meego-<id>-<ascii title words>`; non-Latin titles keep the id alone. */
+export function getMeegoWorkspaceSeed(item: Pick<MeegoWorkItem, 'id' | 'name'>): string {
+  return slugifyForWorkspaceName(`meego ${item.id} ${item.name}`)
+}
+
 export function shouldApplyWorkspaceSourceAutoName(args: {
   currentName: string
   lastAutoName: string
@@ -193,13 +220,15 @@ export function buildWorkspaceSourceSelection(args: {
       ? 'linear'
       : provider === 'jira'
         ? 'jira'
-        : provider === 'gitlab'
-          ? linkedWorkItem.type === 'mr'
-            ? 'gitlab-mr'
-            : 'gitlab-issue'
-          : linkedWorkItem.type === 'pr'
-            ? 'github-pr'
-            : 'github-issue'
+        : provider === 'meego'
+          ? 'meego'
+          : provider === 'gitlab'
+            ? linkedWorkItem.type === 'mr'
+              ? 'gitlab-mr'
+              : 'gitlab-issue'
+            : linkedWorkItem.type === 'pr'
+              ? 'github-pr'
+              : 'github-issue'
   return {
     kind,
     label:
@@ -217,5 +246,5 @@ export function shouldPreserveWorkspaceSourceOnRepoChange(
     return false
   }
   const provider = getWorkspaceSourceProvider(item)
-  return provider === 'linear' || provider === 'jira'
+  return provider === 'linear' || provider === 'jira' || provider === 'meego'
 }

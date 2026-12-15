@@ -2,6 +2,7 @@ import type { GitHubWorkItem } from '../github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../gitlab/gitlab-types'
 import type { JiraIssue } from '../jira/jira-types'
 import type { LinearIssue } from '../linear/issue-types'
+import type { MeegoWorkItem } from '../meego/meego-types'
 import type { LinearCollectionResult } from '../linear/workspace-types'
 import type { BaseRefSearchResult } from '../repository/repo-types'
 import { branchRefLabel, branchRefLabels } from '../git/refs/branch-ref-label'
@@ -13,13 +14,22 @@ import {
   type SmartWorkspaceGitLabUrlIntent
 } from './smart-workspace-url-source-results'
 import { isSmartWorkspaceSourceQueryWithinLimit } from './smart-workspace-source-query'
+import { buildMeegoSourceRows } from './smart-workspace-meego-source'
 
 export {
   SMART_WORKSPACE_SOURCE_QUERY_MAX_BYTES,
   isSmartWorkspaceSourceQueryWithinLimit
 } from './smart-workspace-source-query'
 
-export type SmartNameMode = 'smart' | 'github' | 'gitlab' | 'branches' | 'linear' | 'jira' | 'text'
+export type SmartNameMode =
+  | 'smart'
+  | 'github'
+  | 'gitlab'
+  | 'branches'
+  | 'linear'
+  | 'jira'
+  | 'meego'
+  | 'text'
 
 export type SmartWorkspaceSourceRow =
   | { kind: 'use-name'; value: string; name: string }
@@ -29,6 +39,7 @@ export type SmartWorkspaceSourceRow =
   | { kind: 'branch'; value: string; refName: string; localBranchName: string; label?: string }
   | { kind: 'linear'; value: string; issue: LinearIssue }
   | { kind: 'jira'; value: string; issue: JiraIssue }
+  | { kind: 'meego'; value: string; item: MeegoWorkItem }
 
 type LinearIssueSourceInput = LinearIssue[] | LinearCollectionResult<LinearIssue> | null | undefined
 
@@ -39,6 +50,7 @@ const EMPTY_HINT_BY_MODE: Record<SmartNameMode, string> = {
   branches: 'No matching branches.',
   linear: 'Start typing to search Linear issues.',
   jira: 'Start typing to search Jira issues, or paste an issue URL.',
+  meego: 'No Meego to-dos. Paste a work item URL to link one.',
   text: ''
 }
 
@@ -81,40 +93,6 @@ function toJiraSourceRow(issue: JiraIssue): SmartWorkspaceSourceRow {
 
 function toGitHubSourceRow(item: GitHubWorkItem): SmartWorkspaceSourceRow {
   return { kind: 'github', value: `github-${item.repoId}-${item.type}-${item.number}`, item }
-}
-
-export function getBranchSearchRequest({
-  branchesEnabled,
-  disabled,
-  textOnly,
-  mode,
-  selectedRepoId,
-  query,
-  limit
-}: {
-  branchesEnabled?: boolean
-  disabled: boolean
-  textOnly: boolean
-  mode: SmartNameMode
-  selectedRepoId: string | null
-  query: string
-  limit: number
-}): { repoId: string; query: string; limit: number } | null {
-  if (
-    branchesEnabled === false ||
-    disabled ||
-    textOnly ||
-    !isSmartWorkspaceSourceQueryWithinLimit(query) ||
-    !selectedRepoId
-  ) {
-    return null
-  }
-  const trimmedQuery = query.trim()
-  const shouldSearchBranches = mode === 'branches' || (mode === 'smart' && trimmedQuery.length > 0)
-  if (!shouldSearchBranches) {
-    return null
-  }
-  return { repoId: selectedRepoId, query: trimmedQuery, limit }
 }
 
 /** Hold provider results during 200ms debounce, but clear immediately on empty input so stale rows cannot remain selectable. */
@@ -206,6 +184,9 @@ export function buildSmartWorkspaceSourceRows({
   linearAvailable,
   linearIssues,
   linearUrlIntentOwnsResults = false,
+  meegoIntent = false,
+  meegoItem,
+  meegoItems = [],
   mode,
   resultLimit,
   value
@@ -222,6 +203,9 @@ export function buildSmartWorkspaceSourceRows({
   linearAvailable: boolean
   linearIssues: LinearIssueSourceInput
   linearUrlIntentOwnsResults?: boolean
+  meegoIntent?: boolean
+  meegoItem?: MeegoWorkItem | null
+  meegoItems?: MeegoWorkItem[]
   mode: SmartNameMode
   resultLimit: number
   value: string
@@ -229,6 +213,9 @@ export function buildSmartWorkspaceSourceRows({
   // Why: a pasted issue URL resolves to exactly one issue — every other source is noise.
   if (jiraIntent) {
     return jiraIssue ? [toJiraSourceRow(jiraIssue)] : []
+  }
+  if (meegoIntent) {
+    return buildMeegoSourceRows(meegoItem ? [meegoItem] : [], '')
   }
   if (!isSmartWorkspaceSourceQueryWithinLimit(value)) {
     return []
@@ -309,6 +296,9 @@ export function buildSmartWorkspaceSourceRows({
   }
   if (mode === 'jira') {
     nextRows.push(...jiraIssues.map(toJiraSourceRow))
+  }
+  if (mode === 'meego') {
+    nextRows.push(...buildMeegoSourceRows(meegoItems, trimmed))
   }
   return nextRows.slice(0, resultLimit + 1)
 }

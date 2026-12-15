@@ -13,9 +13,9 @@ import React, { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStore } from '@/store/index'
 import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
-import { buildTaskSourceContextFromRepo } from '../../../../../shared/work-items/task-source-context'
 import { useJiraSourceConnection } from './use-jira-source-connection'
 import { useJiraUrlSource } from './use-jira-url-source'
+import { useMeegoSource } from './use-meego-source'
 import { useLinearSourceConnection } from './use-linear-source-connection'
 import { useSmartWorkspaceFieldAvailability } from './use-smart-workspace-field-availability'
 import { useWorkItemSourceState } from './use-work-item-source-state'
@@ -25,23 +25,11 @@ import type { LinearIssueData } from '@/store/slices/linear/linear-issue-read'
 import type { LinearIssueView } from '@/store/slices/linear/linear-issue-read-lifecycle'
 import type { LinearIssue } from '../../../../../shared/linear/issue-types'
 import { localPreflightContextKey } from '../../../runtime/hosts/preflight/local-preflight-context-key'
-import type {
-  NormalizedWorkItemSourceSearchProps,
-  RepoBackedSearchTarget
-} from '../name-field/smart-workspace-name-field-model'
+import type { NormalizedWorkItemSourceSearchProps } from '../name-field/smart-workspace-name-field-model'
+import { useRepoTaskSourceContexts } from './use-repo-task-source-contexts'
 
 export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearchProps) {
-  const {
-    repos,
-    repoId,
-    githubSourceContext: githubSourceContextOverride,
-    repoBackedSearchRepos,
-    textOnly,
-    value,
-    disabled,
-    jiraSourceContext,
-    sourceSelected
-  } = props
+  const { repos, repoId, textOnly, value, disabled, jiraSourceContext, sourceSelected } = props
   const {
     settings,
     checkLinearConnection,
@@ -88,72 +76,8 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
         : (repos.find((repo) => repo.id === repoId) ?? null),
     [props.selectedRepo, repoId, repos]
   )
-  const githubSourceContext = useMemo(() => {
-    if (githubSourceContextOverride?.provider === 'github') {
-      return githubSourceContextOverride
-    }
-    return selectedRepo
-      ? buildTaskSourceContextFromRepo({
-          provider: 'github',
-          projectId: selectedRepo.id,
-          repo: selectedRepo
-        })
-      : null
-  }, [githubSourceContextOverride, selectedRepo])
-  const gitlabSourceContext = useMemo(
-    () =>
-      props.gitlabSourceContext?.provider === 'gitlab'
-        ? props.gitlabSourceContext
-        : selectedRepo
-          ? buildTaskSourceContextFromRepo({
-              provider: 'gitlab',
-              projectId: selectedRepo.id,
-              repo: selectedRepo
-            })
-          : null,
-    [props.gitlabSourceContext, selectedRepo]
-  )
-  const repoBackedSearchTargets = useMemo<RepoBackedSearchTarget[]>(
-    () =>
-      (repoBackedSearchRepos.length > 0
-        ? repoBackedSearchRepos
-        : selectedRepo
-          ? [selectedRepo]
-          : []
-      ).map((repo) => ({
-        repo,
-        githubSourceContext:
-          repo.id === selectedRepo?.id && githubSourceContext?.provider === 'github'
-            ? githubSourceContext
-            : buildTaskSourceContextFromRepo({
-                provider: 'github',
-                projectId: repo.id,
-                repo
-              }),
-        gitlabSourceContext:
-          repo.id === selectedRepo?.id && gitlabSourceContext?.provider === 'gitlab'
-            ? gitlabSourceContext
-            : buildTaskSourceContextFromRepo({
-                provider: 'gitlab',
-                projectId: repo.id,
-                repo
-              })
-      })),
-    [githubSourceContext, gitlabSourceContext, repoBackedSearchRepos, selectedRepo]
-  )
-  const linearSourceContext = useMemo(
-    () =>
-      props.linearSourceContext?.provider === 'linear'
-        ? props.linearSourceContext
-        : selectedRepo
-          ? buildTaskSourceContextFromRepo({
-              provider: 'linear',
-              projectId: selectedRepo.id,
-              repo: selectedRepo
-            })
-          : null,
-    [props.linearSourceContext, selectedRepo]
-  )
+  const { githubSourceContext, gitlabSourceContext, repoBackedSearchTargets, linearSourceContext } =
+    useRepoTaskSourceContexts(props, selectedRepo)
   const state = useWorkItemSourceState(textOnly, value)
   // Why: Linear's status must come from the host the search runs on, not the focused one (#32924).
   const hasLinearSearchSource = linearSourceContext !== null
@@ -201,6 +125,9 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
     connection: jiraConnection
   })
   const jiraSourceConnected = jiraConnectionStatus?.connected === true
+  const meegoSource = useMeegoSource(props, state.mode)
+  // A pasted task-tracker URL resolves to one item, so other sources stay quiet.
+  const taskUrlIntent = jiraSource.intent || meegoSource.intent
   const jiraProject = useJiraComposerProject(
     selectedRepo,
     jiraSourceContext,
@@ -224,7 +151,8 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
     linearStatusChecked: hasLinearSearchSource || linearStatusChecked,
     linearStatusPending: hasLinearSearchSource && !linearConnection.loaded,
     checkLinearConnection,
-    jiraSourceConnected
+    jiraSourceConnected,
+    meegoSource
   })
   const linearUrlIntentOwnsInput =
     parseBoundedSmartWorkspaceLinearIssueUrlIntent(value) !== null &&
@@ -234,7 +162,7 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
     !disabled &&
     !textOnly &&
     !linearUrlIntentOwnsInput &&
-    !jiraSource.intent &&
+    !taskUrlIntent &&
     availability.linearAvailable &&
     linearStatus.connected === true &&
     isSmartWorkspaceSourceQueryWithinLimit(query) &&
@@ -296,6 +224,8 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
     jiraConnectionStatus,
     jiraSource,
     jiraSourceConnected,
+    meegoSource,
+    taskUrlIntent,
     ...jiraProject,
     showJiraSiteContext,
     jiraStatusId,

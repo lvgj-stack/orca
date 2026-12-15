@@ -53,6 +53,7 @@ export function useSmartWorkspaceNameFieldActions(
     onGitLabItemSelect,
     onJiraIssueSelect,
     onLinearIssueSelect,
+    onMeegoItemSelect,
     onValueChange,
     setOpen,
     selectedSource,
@@ -101,6 +102,8 @@ export function useSmartWorkspaceNameFieldActions(
           return
         }
         onJiraIssueSelect?.(row.issue, sourceContext)
+      } else if (row.kind === 'meego') {
+        onMeegoItemSelect?.(row.item)
       } else {
         onLinearIssueSelect(row.issue)
       }
@@ -113,6 +116,7 @@ export function useSmartWorkspaceNameFieldActions(
       onGitLabItemSelect,
       onJiraIssueSelect,
       onLinearIssueSelect,
+      onMeegoItemSelect,
       onValueChange,
       setOpen,
       selectJiraAccount

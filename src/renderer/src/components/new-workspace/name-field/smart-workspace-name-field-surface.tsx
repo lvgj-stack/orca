@@ -11,6 +11,7 @@ import { renderSmartWorkspaceCrossRepoDialog } from './smart-workspace-cross-rep
 import { renderSmartWorkspaceNameInput } from './smart-workspace-name-input-surface'
 import { renderSmartWorkspaceSourceResults } from './smart-workspace-source-results-surface'
 import { getJiraSourceStatusMessage } from '../source-search/jira-source-status-message'
+import { getMeegoSourceStatusMessage } from '../source-search/meego-source-status-message'
 import type { SmartWorkspaceNameFieldController } from './use-smart-workspace-name-field-controller'
 
 export function renderSmartWorkspaceNameField(
@@ -29,6 +30,7 @@ export function renderSmartWorkspaceNameField(
     setCommandValue,
     jiraSource,
     jiraStatusId,
+    meegoSource,
     linearStatusId,
     unresolvedLinearUrlIntent,
     onOpenJiraSettings,
@@ -92,6 +94,24 @@ export function renderSmartWorkspaceNameField(
             </Button>
           ) : jiraSource.errorKind === 'read-failed' ? (
             <Button type="button" variant="link" size="xs" onClick={jiraSource.retry}>
+              {t('auto.components.new.workspace.SmartWorkspaceNameField.retryJira', 'Retry')}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {meegoSource.intent ? (
+        <div
+          id={jiraStatusId}
+          role="status"
+          aria-live="polite"
+          className={cn(
+            'flex items-center justify-between gap-2 px-1 text-xs text-muted-foreground',
+            !meegoSource.loading && !meegoSource.errorKind && 'sr-only'
+          )}
+        >
+          <span>{getMeegoSourceStatusMessage(meegoSource, t)}</span>
+          {meegoSource.errorKind === 'read-failed' ? (
+            <Button type="button" variant="link" size="xs" onClick={meegoSource.retry}>
               {t('auto.components.new.workspace.SmartWorkspaceNameField.retryJira', 'Retry')}
             </Button>
           ) : null}

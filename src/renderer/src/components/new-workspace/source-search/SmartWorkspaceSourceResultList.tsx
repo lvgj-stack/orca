@@ -26,6 +26,7 @@ export function SmartWorkspaceSourceResultList({
     | 'setMrStateFilter'
     | 'typedTextActionRow'
     | 'jiraSource'
+    | 'meegoSource'
     | 'loading'
     | 'searchResultRows'
     | 'linearStatusChecked'
@@ -51,6 +52,7 @@ export function SmartWorkspaceSourceResultList({
     setMrStateFilter,
     typedTextActionRow,
     jiraSource,
+    meegoSource,
     loading,
     searchResultRows,
     linearStatusChecked,
@@ -132,7 +134,7 @@ export function SmartWorkspaceSourceResultList({
             )}
           </div>
         ) : null}
-        {jiraSource.errorKind ? null : reserveLinearLoadingResults ? (
+        {jiraSource.errorKind || meegoSource.errorKind ? null : reserveLinearLoadingResults ? (
           <div
             aria-hidden="true"
             className={cn('space-y-1 p-1', !showLinearUrlLoadingFeedback && 'invisible')}
@@ -155,14 +157,16 @@ export function SmartWorkspaceSourceResultList({
           </div>
         ) : searchResultRows.length === 0 && !typedTextActionRow && !visibleLinearReadError ? (
           <div className="px-3 py-6 text-center text-xs text-muted-foreground">
-            {jiraSource.intent
+            {jiraSource.intent || meegoSource.intent
               ? null
-              : mode === 'linear' && linearStatusChecked && !linearStatus.connected
-                ? t(
-                    'auto.components.new.workspace.SmartWorkspaceNameField.3e8bb1176a',
-                    'Connect Linear in Settings to search issues.'
-                  )
-                : (emptyHint ?? translateSmartWorkspaceEmptyHint(mode))}
+              : mode === 'meego' && meegoSource.todoError
+                ? meegoSource.todoError
+                : mode === 'linear' && linearStatusChecked && !linearStatus.connected
+                  ? t(
+                      'auto.components.new.workspace.SmartWorkspaceNameField.3e8bb1176a',
+                      'Connect Linear in Settings to search issues.'
+                    )
+                  : (emptyHint ?? translateSmartWorkspaceEmptyHint(mode))}
           </div>
         ) : searchResultRows.length > 0 ? (
           <CommandGroup>
