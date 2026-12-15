@@ -8,6 +8,7 @@ import { markGitHubHostedReviewReadyForReview } from './hosted-review-github-act
 import { markGitLabHostedReviewReadyForReview } from './hosted-review-gitlab-actions'
 import { runCodebaseHostedReviewAction } from './hosted-review-codebase-actions'
 import { codeHostErrorText } from '@/lib/source-control/remote/code-host-error-copy'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 
 export function useReadyHostedReviewAction({
   reviewNumber,
@@ -71,13 +72,12 @@ export function useReadyHostedReviewAction({
       )
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : translate(
-              'auto.components.right.sidebar.HostedReviewActions.markReadyFailed',
-              'Failed to mark {{review}} ready for review',
-              { review: reviewLabel }
-            )
+        readIpcErrorDetail(err) ??
+        translate(
+          'auto.components.right.sidebar.HostedReviewActions.markReadyFailed',
+          'Failed to mark {{review}} ready for review',
+          { review: reviewLabel }
+        )
       setActionError(message)
       toast.error(message)
     } finally {

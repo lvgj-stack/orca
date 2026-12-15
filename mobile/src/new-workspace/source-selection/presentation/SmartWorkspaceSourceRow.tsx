@@ -1,6 +1,6 @@
 import { branchRefLabel } from '../../../../../src/shared/git/refs/branch-ref-label'
 import { Text, View } from 'react-native'
-import { GitBranch, Sparkles } from 'lucide-react-native'
+import { GitBranch, ListTodo, Sparkles } from 'lucide-react-native'
 import type { SmartWorkspaceSourceRow as SourceRow } from '../../../../../src/shared/new-workspace/smart-workspace-source-results'
 import { radii, spacing, type MobilePalette } from '../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
@@ -88,6 +88,13 @@ function resolveRowContent(row: SourceRow, t: Translate, colors: MobilePalette):
         title: row.issue.title,
         subtitle: `${row.issue.key} · ${row.issue.project?.key ?? 'Jira'}`,
         status: row.issue.status?.name
+      }
+    case 'meego':
+      return {
+        icon: <ListTodo size={18} color={colors.textSecondary} />,
+        title: row.item.name,
+        subtitle: `#${row.item.id} · ${row.item.projectName ?? 'Meego'}`,
+        status: row.item.status ?? undefined
       }
   }
 }

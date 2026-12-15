@@ -4,8 +4,10 @@ import { getRuntimeGitStatus } from '@/runtime/source-control/git/runtime-git-st
 import { getRuntimeGitUpstreamStatus } from '@/runtime/source-control/git/runtime-git-sync-client'
 import { resolveWorktreeGitCopyNow } from '@/lib/workspace/ownership/worktree-git-copy'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   buildChecksPanelEligibilityGitFingerprint,
+  buildNextChecksPanelGitStatusSnapshot,
   shouldClearChecksPanelGitStatusSnapshot,
   shouldCommitChecksPanelGitStatusSnapshot
 } from './checks-panel-git-status-snapshot'
@@ -16,6 +18,7 @@ import {
 import type { ChecksPanelControllerState } from '../panel/use-checks-panel-controller-state'
 import type { ChecksPanelReviewState } from '../review-state/use-checks-panel-review-state'
 import type { ChecksPanelContextState } from '../review-state/use-checks-panel-context-state'
+import * as gitStatusReadPolicy from './checks-panel-git-status-read-policy'
 
 type ChecksPanelGitStatusEffectsInput = Pick<
   ChecksPanelControllerState,
@@ -65,16 +68,6 @@ type ChecksPanelGitStatusEffectsInput = Pick<
     | 'linkedPR'
     | 'fallbackGitHubPRNumber'
   >
-
-const GIT_STATUS_FAILURE_RETRY_MS = 3000
-// Why no line stats: the panel reads only dirty/head/branch/upstream, never per-file counts.
-const GIT_STATUS_READ_OPTIONS = { admissionTier: 'status', includeLineStats: false } as const
-const CHECKS_PANEL_GIT_STATUS_MIN_INTERVAL_MS = 3000
-const CHECKS_PANEL_GIT_STATUS_SLOW_BACKOFF = {
-  idleMultiplier: 1,
-  changeSignalMultiplier: 1,
-  maxIntervalMs: 5 * 60_000
-}
 
 export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffectsInput) {
   const {
@@ -132,8 +125,8 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
 
   // Why primitives: the poller replaces the entries array on every line-count change, which the panel never reads.
   const storeDirty = (gitStatusInvalidation?.length ?? 0) > 0
-  const storeHead = useAppStore((s) =>
-    activeWorktreeId ? s.gitStatusHeadByWorktree[activeWorktreeId] : undefined
+  const storeHead = useAppStoreKey('gitStatusHeadByWorktree', (gitStatusHeadByWorktree) =>
+    activeWorktreeId ? gitStatusHeadByWorktree[activeWorktreeId] : undefined
   )
   const committedSnapshotStoreRef = useRef(gitStatusInvalidation)
   const storeSeenRef = useRef({ storeDirty, storeHead })
@@ -165,8 +158,8 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     const runner = createCoalescedPollRunner(
       () => gitStatusRequestRef.current?.() ?? Promise.resolve(),
       {
-        minIntervalMs: CHECKS_PANEL_GIT_STATUS_MIN_INTERVAL_MS,
-        slowTaskBackoff: CHECKS_PANEL_GIT_STATUS_SLOW_BACKOFF
+        minIntervalMs: gitStatusReadPolicy.CHECKS_PANEL_GIT_STATUS_MIN_INTERVAL_MS,
+        slowTaskBackoff: gitStatusReadPolicy.CHECKS_PANEL_GIT_STATUS_SLOW_BACKOFF
       }
     )
     gitStatusPollRunnerRef.current = runner
@@ -214,7 +207,10 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
     const runRequest = async (): Promise<void> => {
       const storeInvalidationAtStart = useAppStore.getState().gitStatusByWorktree[activeWorktreeId]
       try {
-        const status = await getRuntimeGitStatus(context, GIT_STATUS_READ_OPTIONS)
+        const status = await getRuntimeGitStatus(
+          context,
+          gitStatusReadPolicy.GIT_STATUS_READ_OPTIONS
+        )
         if (
           !stale &&
           shouldCommitChecksPanelGitStatusSnapshot(panelContextKeyRef.current, requestContextKey)
@@ -230,30 +226,34 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
           )
         }
         let freshRemoteStatus = status.upstreamStatus
-        if (activeWorktreePushTarget) {
-          freshRemoteStatus = await getRuntimeGitUpstreamStatus(context, activeWorktreePushTarget)
-        } else if (
+        if (
+          activeWorktreePushTarget ||
           !freshRemoteStatus ||
           (freshRemoteStatus.ahead > 0 &&
             freshRemoteStatus.behind > 0 &&
             freshRemoteStatus.behindCommitsArePatchEquivalent === undefined)
         ) {
-          freshRemoteStatus = await getRuntimeGitUpstreamStatus(context)
+          freshRemoteStatus = await getRuntimeGitUpstreamStatus(
+            context,
+            activeWorktreePushTarget ?? undefined,
+            gitStatusReadPolicy.FAST_UPSTREAM_READ
+          )
         }
         if (
           !stale &&
           shouldCommitChecksPanelGitStatusSnapshot(panelContextKeyRef.current, requestContextKey)
         ) {
           committedSnapshotStoreRef.current = storeInvalidationAtStart
-          setGitStatusSnapshot({
-            contextKey: requestContextKey,
-            hasUncommittedChanges: status.entries.length > 0,
-            remoteStatus: freshRemoteStatus,
-            gitIdentity: {
-              head: status.head,
-              branch: status.branch ?? (status.head ? null : undefined)
-            }
-          })
+          const storeRemote = useAppStore.getState().remoteStatusesByWorktree[activeWorktreeId]
+          setGitStatusSnapshot((prev) =>
+            buildNextChecksPanelGitStatusSnapshot(
+              prev,
+              requestContextKey,
+              status,
+              storeRemote,
+              freshRemoteStatus
+            )
+          )
           setGitStatusProbeErrorContextKey((key) => (key === requestContextKey ? null : key))
         }
       } catch (error) {
@@ -279,7 +279,7 @@ export function useChecksPanelGitStatusEffects(model: ChecksPanelGitStatusEffect
             ) {
               setGitStatusRefreshNonce((value) => value + 1)
             }
-          }, GIT_STATUS_FAILURE_RETRY_MS)
+          }, gitStatusReadPolicy.GIT_STATUS_FAILURE_RETRY_MS)
         }
       }
     }

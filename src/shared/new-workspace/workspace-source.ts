@@ -6,9 +6,9 @@ import type { JiraIssue } from '../jira/jira-types'
 import type { LinearIssue } from '../linear/issue-types'
 import type { MeegoWorkItem } from '../meego/meego-types'
 import {
-  getLinkedWorkItemSuggestedName,
   getLinkedWorkItemWorkspaceName,
   slugifyForWorkspaceName,
+  type WorkspaceIntentName,
   type WorkspaceIntentWorkItem
 } from '../workspace/naming/workspace-name'
 import { isWorkItemLookupText } from './work-item-lookup-text'
@@ -194,16 +194,8 @@ function toWorkspaceIntentItem(item: WorkspaceSourceItemLike): WorkspaceIntentWo
   return { ...item, provider: getWorkspaceSourceProvider(item) }
 }
 
-export function getWorkspaceSourceName(item: WorkspaceSourceItemLike): {
-  seedName: string
-  displayName: string
-} {
-  const normalized = toWorkspaceIntentItem(item)
-  const resolved = getLinkedWorkItemWorkspaceName(normalized)
-  return {
-    seedName: resolved?.seedName ?? getLinkedWorkItemSuggestedName(normalized),
-    displayName: resolved?.displayName ?? item.title.trim()
-  }
+export function getWorkspaceSourceName(item: WorkspaceSourceItemLike): WorkspaceIntentName {
+  return getLinkedWorkItemWorkspaceName(toWorkspaceIntentItem(item))
 }
 
 export function buildWorkspaceSourceSelection(args: {

@@ -8,10 +8,7 @@ import {
   getMeegoWorkspaceSeed,
   shouldApplyWorkspaceSourceAutoName
 } from '../../../../../shared/new-workspace/workspace-source'
-import {
-  getLinkedWorkItemSuggestedName,
-  getLinkedWorkItemWorkspaceName
-} from '../../../../../shared/workspace/naming/workspace-name'
+import { getLinkedWorkItemWorkspaceName } from '../../../../../shared/workspace/naming/workspace-name'
 import { getJiraIssueKeyCasingSeedOptions } from '@/lib/work-items/jira/jira-issue-key-casing'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import type { IssueSourceActionsInput } from './issue-source-actions'
@@ -105,8 +102,7 @@ export function useTaskTrackerSourceActions(input: IssueSourceActionsInput) {
       selectTaskTrackerItem(
         linkedItem,
         sourceContext,
-        getLinkedWorkItemWorkspaceName(linkedItem, getJiraIssueKeyCasingSeedOptions())?.seedName ??
-          getLinkedWorkItemSuggestedName(linkedItem)
+        getLinkedWorkItemWorkspaceName(linkedItem, getJiraIssueKeyCasingSeedOptions()).seedName
       )
     },
     [selectTaskTrackerItem]
