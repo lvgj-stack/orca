@@ -1,4 +1,4 @@
-import * as ExpoCrypto from 'expo-crypto'
+import { randomSecureBytes } from '../../platform/random-secure-bytes'
 import type { ConnectionLogSink } from '../../diagnostics/connection/connection-log-types'
 import type { ForegroundNudgeReason } from './connection-state'
 import type { HostProfile } from '../../host-catalog/host-profile'
@@ -93,7 +93,7 @@ export function startMobileEndpointLifecycle(
         upgradeDirectMobileRelay({
           client,
           host,
-          dependencies: { randomBytes: ExpoCrypto.getRandomBytes }
+          dependencies: { randomBytes: randomSecureBytes }
         }),
       onUpgraded: ({ relay }) => startSupervisor(relay)
     })
@@ -197,7 +197,7 @@ function createSupervisor(
     onNetworkMoved: () => directEndpoints.onNetworkMoved(),
     onLog,
     now: Date.now,
-    randomBytes: ExpoCrypto.getRandomBytes,
+    randomBytes: randomSecureBytes,
     setTimer: defaultScheduleTimer,
     clearTimer: defaultCancelTimer
   })
