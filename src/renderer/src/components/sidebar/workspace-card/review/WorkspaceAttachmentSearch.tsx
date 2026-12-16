@@ -94,7 +94,8 @@ export function WorkspaceAttachmentSearch({
     githubSourceContext: contexts.github,
     linearSourceContext: contexts.linear,
     gitlabSourceContext: contexts.gitlab,
-    jiraSourceContext: contexts.jira
+    jiraSourceContext: contexts.jira,
+    meegoEnabled: true
   })
   const toAttachment = controller.resolveRow
   const linked = (row: RowEntry): boolean => {
@@ -156,6 +157,8 @@ export function WorkspaceAttachmentSearch({
         : directEnabled
           ? directValue
           : (actionableRows[0]?.value ?? '')
+  // Meego search filters the to-do list locally, so the tab browses it before any typing.
+  const showResults = Boolean(query.trim()) || controller.mode === 'meego'
   return (
     <Command
       label={t('workspace.links.searchLabel', 'Search references')}
@@ -256,7 +259,7 @@ export function WorkspaceAttachmentSearch({
           }}
         />
       </div>
-      {query.trim() ? (
+      {showResults ? (
         <div className="mt-2 flex max-h-60 min-h-0 shrink flex-col overflow-hidden">
           <SmartWorkspaceSourceResultList
             focusBehavior="page"

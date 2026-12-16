@@ -6,6 +6,7 @@ import {
   buildGitLabWorkspaceSource,
   buildLinearWorkspaceSource,
   buildJiraWorkspaceSource,
+  buildMeegoWorkspaceSource,
   type WorkspaceSourceLinkedItem
 } from '../../../../../shared/new-workspace/workspace-source'
 import { parseGitHubIssueOrPRLink } from '../../../../../shared/github/repositories/links'
@@ -98,6 +99,11 @@ export function resolveWorkItemSourceRow(
           taskSourceContext: context
         }
       : null
+  }
+  if (row.kind === 'meego') {
+    // Unsafe ids normalize to 0, which attachment normalization would drop.
+    const source = buildMeegoWorkspaceSource(row.item)
+    return source.number > 0 ? source : null
   }
   return null
 }

@@ -2,6 +2,7 @@ import type React from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { getJiraSourceStatusMessage } from '../../../new-workspace/source-search/jira-source-status-message'
+import { getMeegoSourceStatusMessage } from '../../../new-workspace/source-search/meego-source-status-message'
 import type { WorkItemSourceSearch } from '../../../new-workspace/source-search/use-work-item-source-search'
 
 export function WorkspaceAttachmentSourceStatus({
@@ -23,7 +24,13 @@ export function WorkspaceAttachmentSourceStatus({
   let message: string | null =
     error ?? t('workspace.links.inlineSearchHint', 'Select a result to attach it.')
   let retry: (() => void) | null = null
-  if (!error && taskUrlProvider === 'jira') {
+  const { meegoSource } = controller
+  if (!error && meegoSource.intent && (meegoSource.loading || meegoSource.errorKind)) {
+    message = getMeegoSourceStatusMessage(meegoSource, t)
+    if (meegoSource.errorKind === 'read-failed') {
+      retry = meegoSource.retry
+    }
+  } else if (!error && taskUrlProvider === 'jira') {
     if (controller.jiraSource.intent) {
       message = getJiraSourceStatusMessage(controller.jiraSource, t)
       if (controller.jiraSource.errorKind) {
