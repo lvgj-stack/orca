@@ -26874,6 +26874,7 @@
     "taskPage": {
       "meego": {
         "openInMeego": "Open in Meego",
+        "openWorkspace": "Open workspace {{name}}",
         "start": "Start",
         "connectTitle": "Connect Meego",
         "connectBody": "See your Feishu Project or Meegle to-dos here and start a workspace from any of them.",

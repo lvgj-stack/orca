@@ -25836,6 +25836,7 @@
     "taskPage": {
       "meego": {
         "openInMeego": "在 Meego 中打开",
+        "openWorkspace": "打开工作区 {{name}}",
         "start": "开始",
         "connectTitle": "连接 Meego",
         "connectBody": "在这里查看飞书项目或 Meegle 中的待办，并从任意一项创建工作区。",

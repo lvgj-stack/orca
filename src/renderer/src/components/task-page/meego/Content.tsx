@@ -1,7 +1,11 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { ArrowRight, ExternalLink, LoaderCircle } from 'lucide-react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { ArrowRight, ExternalLink, FolderOpen, LoaderCircle } from 'lucide-react'
+import { toast } from 'sonner'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
+import { folderWorkspaceToWorktree } from '../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import type { MeegoWorkItem } from '../../../../../shared/meego/meego-types'
+import { composeWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
+import type { Worktree } from '../../../../../shared/worktree/types'
 import { RailPageScroll } from '@/components/rail-page/RailPage'
 import { MeegoIcon } from '@/components/icons/MeegoIcon'
 import { MeegoConnectDialog } from '@/components/integrations/task-trackers/meego-connect-dialog'
@@ -9,8 +13,14 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activation/worktree-activation'
+import { getWorktreeAttachmentLabel } from '@/lib/workspace/display/worktree-attachment-label'
 import { meegoListTodo } from '@/runtime/meego/runtime-meego-client'
 import { meegoTargetKey, useMeegoConnection } from '@/lib/work-items/meego/meego-connection-store'
+import {
+  buildMeegoWorkItemAttachmentIndex,
+  meegoWorkItemAttachmentKey
+} from '@/lib/work-items/meego/meego-work-item-workspace-attachment'
 import { formatRelativeTime } from '../task-page-source-context'
 import { useMeegoTaskViewStore } from './meego-task-view-store'
 import { useMeegoTaskViewLabel } from './meego-task-view-label'
@@ -38,17 +48,33 @@ function workItemMeta(item: MeegoWorkItem): string {
 function MeegoWorkItemRow({
   item,
   selected,
+  workspaces,
   onOpen,
   onStart
 }: {
   item: MeegoWorkItem
   selected: boolean
+  workspaces: readonly Worktree[] | undefined
   onOpen: () => void
   onStart: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const meta = workItemMeta(item)
   const state = item.currentNode ?? item.status
+  const openWorkspace = (workspace: Worktree): void => {
+    const outcome = activateAndRevealWorkspaceWithOutcome(workspace.id, {
+      navigationIntent: 'user-open',
+      ...(workspace.hostId ? { executionHostId: workspace.hostId } : {})
+    })
+    if ('refused' in outcome && !outcome.refused.failureNotified) {
+      toast.error(
+        t(
+          'auto.components.TaskPage.585dba2989',
+          'Unable to open the workspace attached to this issue.'
+        )
+      )
+    }
+  }
   return (
     // Why: the row holds buttons, so it cannot itself be a <button>.
     <div
@@ -72,7 +98,7 @@ function MeegoWorkItemRow({
           <span className="shrink-0 font-mono text-[11px] text-muted-foreground">#{item.id}</span>
           <h3 className="min-w-0 truncate text-[13px] font-medium text-foreground">{item.name}</h3>
         </div>
-        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-2xs text-muted-foreground">
           {state ? (
             <span className="inline-flex min-w-0 shrink-0 items-center rounded-full border border-border px-1.5 py-0.5 font-medium">
               {state}
@@ -84,6 +110,32 @@ function MeegoWorkItemRow({
               · {formatRelativeTime(new Date(item.updatedAt).toISOString())}
             </span>
           ) : null}
+          {workspaces?.map((workspace) => {
+            const name = getWorktreeAttachmentLabel(workspace)
+            return (
+              <Button
+                key={composeWorktreeHostIdentity(workspace.hostId, workspace.id)}
+                type="button"
+                variant="ghost-muted-inset"
+                size="xs-compact"
+                className="min-w-0 max-w-full"
+                aria-label={t(
+                  'components.taskPage.meego.openWorkspace',
+                  'Open workspace {{name}}',
+                  {
+                    name
+                  }
+                )}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  openWorkspace(workspace)
+                }}
+              >
+                <FolderOpen className="size-3" />
+                <span className="truncate">{name}</span>
+              </Button>
+            )
+          })}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
@@ -122,10 +174,23 @@ export function TaskPageMeegoContent({
 }: {
   model: Pick<
     TaskPageComposerActionsModel,
-    'openModal' | 'hideTaskSource' | 'accountBackedTaskSourceHostId'
+    | 'openModal'
+    | 'hideTaskSource'
+    | 'accountBackedTaskSourceHostId'
+    | 'allWorktrees'
+    | 'folderWorkspaces'
   >
 }): React.JSX.Element {
   const t = useTranslate()
+  const { allWorktrees, folderWorkspaces } = model
+  const workspaceAttachments = useMemo(
+    () =>
+      buildMeegoWorkItemAttachmentIndex([
+        ...allWorktrees,
+        ...folderWorkspaces.map(folderWorkspaceToWorktree)
+      ]),
+    [allWorktrees, folderWorkspaces]
+  )
   const target = useMeegoTaskPageTarget(model.accountBackedTaskSourceHostId)
   const { checked, status, refresh } = useMeegoConnection(target)
   const action = useMeegoTaskViewStore((s) => s.action)
@@ -270,6 +335,9 @@ export function TaskPageMeegoContent({
                   key={item.id}
                   item={item}
                   selected={selected?.id === item.id}
+                  workspaces={workspaceAttachments.get(
+                    meegoWorkItemAttachmentKey(item.id, item.url)
+                  )}
                   onOpen={() => useMeegoTaskViewStore.getState().select(item)}
                   onStart={() => startWorkspace(item)}
                 />
